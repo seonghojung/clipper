@@ -17,19 +17,28 @@ import {
 } from "@/db/schema";
 
 import { getDatabase } from "./db";
+import { addDays, seoulDate, seoulParts } from "./time";
 import type {
   AppointmentDetails,
+  AvailableSlot,
   BookingOption,
-  GroomingPackage,
 } from "./types";
+
+export const DEFAULT_PACKAGE_ID = "pkg_full_groom";
+export const DEFAULT_NEIGHBORHOOD = "Itaewon";
+
+const SLOT_WINDOW_DAYS = 7;
+const SLOT_STEP_MS = 60 * 60 * 1000;
 
 export async function getBookingOptions(): Promise<BookingOption> {
   const db = getDatabase();
 
-  const packageRows = await db.select().from(groomingPackages);
-  const neighborhoodRows = await db
-    .select({ neighborhood: groomerServiceAreas.neighborhood })
-    .from(groomerServiceAreas);
+  const [packageRows, neighborhoodRows] = await Promise.all([
+    db.select().from(groomingPackages),
+    db
+      .select({ neighborhood: groomerServiceAreas.neighborhood })
+      .from(groomerServiceAreas),
+  ]);
 
   const neighborhoods = [
     ...new Set(neighborhoodRows.map((row) => row.neighborhood)),
@@ -108,9 +117,8 @@ export async function findAvailableGroomer(
   endsAt: Date,
 ): Promise<string | null> {
   const db = getDatabase();
-  const weekday = startsAt.getUTCDay();
-  const requestedStart = timeOfDay(startsAt);
-  const requestedEnd = timeOfDay(endsAt);
+  const { weekday, time: requestedStart } = seoulParts(startsAt);
+  const requestedEnd = seoulParts(endsAt).time;
 
   const scheduledGroomers = await db
     .select({
@@ -169,8 +177,104 @@ export async function findAvailableGroomer(
   );
 }
 
-function timeOfDay(date: Date): string {
-  return `${String(date.getUTCHours()).padStart(2, "0")}:${String(
-    date.getUTCMinutes(),
-  ).padStart(2, "0")}`;
+/**
+ * Start times (on the hour, Seoul time) over the next week at which at least one
+ * groomer serving `neighborhood` is scheduled and free for the whole package.
+ */
+export async function getAvailableSlots(
+  neighborhood: string,
+  packageId: string,
+  now: Date = new Date(),
+): Promise<AvailableSlot[]> {
+  const db = getDatabase();
+  const today = seoulParts(now).dateKey;
+  const windowEnd = seoulDate(addDays(today, SLOT_WINDOW_DAYS), "00:00");
+
+  const [packageRows, schedules, bookings] = await Promise.all([
+    db
+      .select({ durationMinutes: groomingPackages.durationMinutes })
+      .from(groomingPackages)
+      .where(eq(groomingPackages.id, packageId))
+      .limit(1),
+    db
+      .select({
+        groomerId: groomerSchedules.groomerId,
+        weekday: groomerSchedules.weekday,
+        startTime: groomerSchedules.startTime,
+        endTime: groomerSchedules.endTime,
+      })
+      .from(groomerSchedules)
+      .innerJoin(groomers, eq(groomers.id, groomerSchedules.groomerId))
+      .innerJoin(
+        groomerServiceAreas,
+        eq(groomerServiceAreas.groomerId, groomerSchedules.groomerId),
+      )
+      .where(
+        and(
+          eq(groomers.active, true),
+          eq(groomerServiceAreas.neighborhood, neighborhood),
+          eq(groomerSchedules.available, true),
+        ),
+      ),
+    // Every booking (in any neighborhood) of groomers who serve this one.
+    db
+      .select({
+        groomerId: appointments.groomerId,
+        startsAt: appointments.startsAt,
+        endsAt: appointments.endsAt,
+      })
+      .from(appointments)
+      .innerJoin(
+        groomerServiceAreas,
+        eq(groomerServiceAreas.groomerId, appointments.groomerId),
+      )
+      .where(
+        and(
+          eq(groomerServiceAreas.neighborhood, neighborhood),
+          lt(appointments.startsAt, windowEnd),
+          gt(appointments.endsAt, now),
+          ne(appointments.status, "cancelled"),
+        ),
+      ),
+  ]);
+
+  const groomingPackage = packageRows[0];
+  if (!groomingPackage || schedules.length === 0) return [];
+
+  const durationMs = groomingPackage.durationMinutes * 60 * 1000;
+  const busyByGroomer = new Map<string, { start: number; end: number }[]>();
+  for (const booking of bookings) {
+    if (!booking.groomerId) continue;
+    const busy = busyByGroomer.get(booking.groomerId) ?? [];
+    busy.push({ start: booking.startsAt.getTime(), end: booking.endsAt.getTime() });
+    busyByGroomer.set(booking.groomerId, busy);
+  }
+
+  const nowMs = now.getTime();
+  const starts = new Set<number>();
+  for (let offset = 0; offset < SLOT_WINDOW_DAYS; offset++) {
+    const dateKey = addDays(today, offset);
+    const { weekday } = seoulParts(seoulDate(dateKey, "12:00"));
+
+    for (const schedule of schedules) {
+      if (schedule.weekday !== weekday) continue;
+      const shiftEnd = seoulDate(dateKey, schedule.endTime).getTime();
+      const busy = busyByGroomer.get(schedule.groomerId) ?? [];
+
+      for (
+        let start = seoulDate(dateKey, schedule.startTime).getTime();
+        start + durationMs <= shiftEnd;
+        start += SLOT_STEP_MS
+      ) {
+        if (start <= nowMs || starts.has(start)) continue;
+        const end = start + durationMs;
+        if (busy.some((slot) => slot.start < end && slot.end > start)) continue;
+        starts.add(start);
+      }
+    }
+  }
+
+  return [...starts]
+    .sort((a, b) => a - b)
+    .map((start) => ({ startsAt: new Date(start).toISOString() }));
 }

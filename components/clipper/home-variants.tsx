@@ -1,8 +1,7 @@
-"use client";
+import { BookingFlow, type BookingFlowData } from "@/components/clipper/booking-flow";
 
-import { BookingFlow } from "@/components/clipper/booking-flow";
-
-export function PrismaticFlowHome() {
+// Server component: only BookingFlow ships JavaScript to the browser.
+export function PrismaticFlowHome(bookingData: BookingFlowData) {
   return (
     <main className="min-h-screen overflow-hidden bg-[#f7f9fc] text-[#0a2540]">
       <div className="relative isolate">
@@ -28,7 +27,7 @@ export function PrismaticFlowHome() {
         </section>
       </div>
 
-      <BookingFlow sectionId="book-prism" variant="prism" />
+      <BookingFlow sectionId="book-prism" {...bookingData} />
       <Footer className="border-[#d9e2ec] bg-white text-[#425466]" />
     </main>
   );

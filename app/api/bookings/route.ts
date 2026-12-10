@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { after } from "next/server";
 
 import {
   appointments,
@@ -14,7 +15,10 @@ type BookingRequest = {
   neighborhood?: unknown;
   address?: unknown;
   startsAt?: unknown;
+  apartment?: unknown;
 };
+
+const MAX_APARTMENT_LENGTH = 200;
 
 export async function POST(request: Request) {
   let input: BookingRequest;
@@ -57,6 +61,10 @@ export async function POST(request: Request) {
   const neighborhood = input.neighborhood as string;
   const address = input.address as string;
   const startsAt = new Date(input.startsAt as string);
+  const apartment =
+    typeof input.apartment === "string"
+      ? input.apartment.trim().slice(0, MAX_APARTMENT_LENGTH)
+      : "";
 
   if (Number.isNaN(startsAt.getTime())) {
     return Response.json(
@@ -120,17 +128,15 @@ export async function POST(request: Request) {
     endsAt,
     status: "confirmed",
     priceCents: groomingPackage.priceCents,
-    notes: null,
+    // The apartment / floor / gate code is shown to the groomer as a note.
+    notes: apartment || null,
     createdAt: now,
     updatedAt: now,
   });
 
-  // log it, don't make the customer wait for it
-  Promise.resolve().then(() => {
-    console.info("Clipper booking created", {
-      bookingReference,
-      petName: petName.trim(),
-    });
+  // Runs after the response is sent, so the customer never waits on logging.
+  after(() => {
+    console.info("Clipper booking created", { bookingReference });
   });
 
   return Response.json({ ok: true, reference: bookingReference });

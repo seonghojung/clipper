@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["Bash(npm run lint*)", "Bash(npm run list*)", "Bash(cd*)", "Bash(ps*)", "Bash(date; echo*)"],
+    "deny": ["Bash(npm run deploy*)"]
+  }
+}

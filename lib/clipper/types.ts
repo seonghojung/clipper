@@ -7,6 +7,11 @@ export type BookingOption = {
   neighborhoods: string[];
 };
 
+export type AvailableSlot = {
+  /** ISO 8601 instant. */
+  startsAt: string;
+};
+
 export type AppointmentDetails = Omit<
   typeof appointments.$inferSelect,
   "startsAt" | "endsAt" | "createdAt" | "updatedAt"
