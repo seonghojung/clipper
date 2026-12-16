@@ -29,7 +29,8 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": [
         "warn",
-        { allowConstantExport: true },
+        // metadata / generateMetadata are app-router page and layout exports, not components.
+        { allowConstantExport: true, allowExportNames: ["metadata", "generateMetadata"] },
       ],
       "@typescript-eslint/no-unused-vars": [
         "warn",

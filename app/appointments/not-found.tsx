@@ -1,5 +1,8 @@
 import { ArrowLeft, SearchX } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = { title: "Visit not found" };
 
 export default function AppointmentNotFound() {
   return (
