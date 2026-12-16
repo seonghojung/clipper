@@ -213,7 +213,7 @@ export function BookingFlow({
 
               <fieldset aria-busy={isLoadingSlots}>
                 <legend className={cn(legendClassName, "mb-1")}>4. Pick an arrival time</legend>
-                <p className="mb-4 text-xs text-ink-subtle">{isLoadingSlots ? "Checking available routes…" : "All times KST · matched against live groomer routes"}</p>
+                <p aria-live="polite" className="mb-4 text-xs text-ink-subtle">{isLoadingSlots ? "Checking available routes…" : <>All times KST · matched against live groomer routes<span className="sr-only">. {slots.length === 1 ? "1 open time" : `${slots.length} open times`}.</span></>}</p>
                 <SlotPicker
                   slots={slots}
                   selectedStartsAt={selectedStartsAt}
@@ -243,7 +243,8 @@ export function BookingFlow({
 
           {/* Phones and tablets: keep the total and confirm button in reach while scrolling the form. */}
           <div className="sticky bottom-0 z-10 border-t border-line-soft bg-surface/95 px-5 py-3 backdrop-blur sm:px-8 lg:hidden">
-            {formError ? <p role="alert" className="mb-2 text-xs font-semibold text-danger-ink">{formError}</p> : null}
+            {/* The Alert at the top of the form is the one live region; this copy is only visual. */}
+            {formError ? <p aria-hidden="true" className="mb-2 text-xs font-semibold text-danger-ink">{formError}</p> : null}
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <p className="truncate text-xs text-ink-muted">{formatSeoulDateTime(selectedStartsAt, "Pick an arrival time")}</p>

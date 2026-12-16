@@ -184,7 +184,8 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
   }
 
   const noticeBanner = notice ? (
-    <Alert className="mb-4 border-success-line bg-success-soft text-success-ink"><AlertDescription>{notice}</AlertDescription></Alert>
+    // A confirmation, not an error: announce it politely.
+    <Alert role="status" className="mb-4 border-success-line bg-success-soft text-success-ink"><AlertDescription>{notice}</AlertDescription></Alert>
   ) : null;
 
   if (state === "cancelled") {
@@ -277,7 +278,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
 
             <fieldset aria-busy={loadingSlots}>
               <legend className="mb-1 font-bold text-ink">New arrival time</legend>
-              <p className="mb-4 text-xs text-ink-subtle">{loadingSlots ? "Checking available routes…" : `All times KST · currently ${formatSeoulDateTime(startsAt)}`}</p>
+              <p aria-live="polite" className="mb-4 text-xs text-ink-subtle">{loadingSlots ? "Checking available routes…" : <>All times KST · currently {formatSeoulDateTime(startsAt)}<span className="sr-only">. {slots.length === 1 ? "1 open time" : `${slots.length} open times`}.</span></>}</p>
               <SlotPicker
                 slots={slots}
                 selectedStartsAt={selectedStartsAt}
