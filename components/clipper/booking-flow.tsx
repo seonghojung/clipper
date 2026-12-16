@@ -8,7 +8,7 @@ import { startTransition, useRef, useState, useTransition } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MAX_APARTMENT_LENGTH } from "@/lib/clipper/constants";
+import { MAX_APARTMENT_LENGTH, PHONE_DISPLAY, PHONE_HREF } from "@/lib/clipper/constants";
 import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
@@ -186,6 +186,11 @@ export function BookingFlow({
 
               <fieldset>
                 <legend className={cn(legendClassName, "mb-4")}>2. Choose a service</legend>
+                {packages.length === 0 ? (
+                  <p className="rounded-md border border-line bg-canvas px-4 py-4 text-sm text-ink-muted">
+                    Online booking isn’t available right now. Call us at <a href={PHONE_HREF} className="font-bold text-brand-ink hover:text-ink">{PHONE_DISPLAY}</a> and we’ll find you a time.
+                  </p>
+                ) : (
                 <div className="divide-y divide-line-soft border-y border-line-soft">
                   {packages.map((pkg) => {
                     const selected = selectedPackageId === pkg.id;
@@ -200,6 +205,7 @@ export function BookingFlow({
                     );
                   })}
                 </div>
+                )}
               </fieldset>
 
               <fieldset>
@@ -208,6 +214,9 @@ export function BookingFlow({
                   <Input aria-label="Street address" value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Street address" className="h-12 rounded-md border-line bg-surface px-4 focus-visible:ring-brand" />
                   <select aria-label="Neighborhood" value={selectedNeighborhood} onChange={(event) => handleNeighborhoodChange(event.target.value)} className="h-12 rounded-md border border-line bg-surface px-4 text-base outline-none sm:text-sm"><option value="">Neighborhood</option>{neighborhoods.map((neighborhood) => <option key={neighborhood} value={neighborhood}>{neighborhood}</option>)}</select>
                 </div>
+                {neighborhoods.length === 0 ? (
+                  <p className="mt-2 text-xs text-ink-muted">We aren’t taking online bookings in any neighborhood right now. Call us at <a href={PHONE_HREF} className="font-bold text-brand-ink hover:text-ink">{PHONE_DISPLAY}</a>.</p>
+                ) : null}
                 <Input aria-label="Apartment, floor, or gate code" value={apartment} onChange={(event) => setApartment(event.target.value)} maxLength={MAX_APARTMENT_LENGTH} placeholder="Apartment, floor, or gate code (optional)" className="mt-3 h-11 rounded-md border-line bg-surface px-4" />
               </fieldset>
 
@@ -231,10 +240,10 @@ export function BookingFlow({
                 <p className="mt-1 text-sm text-ink-muted">{selectedPackage?.name ?? "Choose a service"}</p>
                 <dl className="mt-7 space-y-4 border-y border-line py-5 text-sm">
                   <div className="flex justify-between gap-3"><dt className="text-ink-subtle">Arrival</dt><dd className="text-right font-semibold text-ink">{formatSeoulDateTime(selectedStartsAt, "Not selected")}</dd></div>
-                  <div className="flex justify-between"><dt className="text-ink-subtle">Duration</dt><dd className="font-semibold text-ink">{durationMinutes} min</dd></div>
+                  <div className="flex justify-between"><dt className="text-ink-subtle">Duration</dt><dd className="font-semibold text-ink">{selectedPackage ? `${durationMinutes} min` : "—"}</dd></div>
                   <div className="flex justify-between"><dt className="text-ink-subtle">Neighborhood</dt><dd className="font-semibold text-ink">{selectedNeighborhood || "Not selected"}</dd></div>
                 </dl>
-                <div className="my-6 flex items-end justify-between"><span className="text-sm font-semibold text-ink-muted">Total</span><span className="text-3xl font-bold tracking-[-0.05em] text-ink">{formatMoney(totalPrice)}</span></div>
+                <div className="my-6 flex items-end justify-between"><span className="text-sm font-semibold text-ink-muted">Total</span><span className="text-3xl font-bold tracking-[-0.05em] text-ink">{selectedPackage ? formatMoney(totalPrice) : "—"}</span></div>
                 <Button type="button" onClick={validateAndSubmit} disabled={submitting || isLoadingSlots || !selectedStartsAt} className="hidden h-12 w-full rounded-md bg-brand text-sm font-bold !text-white shadow-none hover:bg-brand/90 lg:inline-flex">{submitting ? "Saving your spot…" : "Confirm visit →"}</Button>
                 <p className="text-center lg:mt-3 text-[0.68rem] leading-5 text-ink-subtle">No charge until your groomer is confirmed.</p>
               </div>
@@ -247,7 +256,7 @@ export function BookingFlow({
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <p className="truncate text-xs text-ink-muted">{formatSeoulDateTime(selectedStartsAt, "Pick an arrival time")}</p>
-                <p className="text-xl font-bold tracking-[-0.04em] text-ink">{formatMoney(totalPrice)}</p>
+                <p className="text-xl font-bold tracking-[-0.04em] text-ink">{selectedPackage ? formatMoney(totalPrice) : "—"}</p>
               </div>
               <Button type="button" onClick={validateAndSubmit} disabled={submitting || isLoadingSlots || !selectedStartsAt} className="h-12 shrink-0 rounded-md bg-brand px-5 text-sm font-bold !text-white shadow-none hover:bg-brand/90">{submitting ? "Saving…" : "Confirm visit →"}</Button>
             </div>

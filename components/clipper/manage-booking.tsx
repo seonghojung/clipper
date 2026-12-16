@@ -10,7 +10,7 @@ import { useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CUSTOMER_CHANGE_CUTOFF_HOURS } from "@/lib/clipper/constants";
+import { CUSTOMER_CHANGE_CUTOFF_HOURS, PHONE_DISPLAY, PHONE_HREF } from "@/lib/clipper/constants";
 import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
@@ -30,9 +30,6 @@ export type ManageBookingProps = {
 };
 
 type Panel = "none" | "reschedule" | "cancel";
-
-const PHONE_DISPLAY = "02-555-0142";
-const PHONE_HREF = "tel:+8225550142";
 
 const inputClassName = "mt-2 h-11 rounded-md border-line bg-surface px-4 text-base font-normal text-ink focus-visible:ring-brand";
 
