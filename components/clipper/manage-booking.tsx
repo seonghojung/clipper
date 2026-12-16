@@ -314,7 +314,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
             {petNameField}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button type="button" variant="ghost" className="h-11 sm:h-9" onClick={closePanel} disabled={submitting}>Keep visit</Button>
-              <Button type="button" onClick={submitCancel} disabled={submitting} className="h-11 bg-danger font-bold !text-white hover:bg-danger/90 sm:h-9">
+              <Button type="button" variant="destructive" onClick={submitCancel} disabled={submitting} className="h-11 font-bold sm:h-9">
                 {submitting ? "Cancelling…" : "Yes, cancel visit"}
               </Button>
             </div>

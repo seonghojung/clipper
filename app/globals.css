@@ -43,10 +43,11 @@
   --color-danger-line: var(--danger-line);
   --color-danger-soft: var(--danger-soft);
   --color-danger-ink: var(--danger-ink);
-  --color-danger: var(--danger);
-  --color-on-navy-body: var(--on-navy-body);
-  --color-on-navy-muted: var(--on-navy-muted);
-  --color-on-navy-accent: var(--on-navy-accent);
+  /* Text on navy panels, which stay dark in both themes. */
+  --color-on-navy-body: #d6e2ec;
+  --color-on-navy-muted: #adbdcc;
+  --color-on-navy-accent: #80e9ff;
+  --shadow-card: 0 28px 80px rgb(38 46 77 / 10%);
   --color-warn-line: var(--warn-line);
   --color-warn-soft: var(--warn-soft);
   --color-warn-ink: var(--warn-ink);
@@ -72,7 +73,8 @@
   --muted-foreground: #71717a;
   --accent: #f4f4f5;
   --accent-foreground: #18181b;
-  --destructive: #dc2626;
+  /* Solid background for destructive buttons, under white text. */
+  --destructive: #9f3f38;
   --destructive-foreground: #fafafa;
   --border: #e4e4e7;
   --input: #e4e4e7;
@@ -99,12 +101,6 @@
   --danger-line: #f3c4c0;
   --danger-soft: #fff0ef;
   --danger-ink: #9f3f38;
-  /* Solid background for destructive buttons, under white text. */
-  --danger: #9f3f38;
-  /* Text on navy panels, which stay dark in both themes. */
-  --on-navy-body: #d6e2ec;
-  --on-navy-muted: #adbdcc;
-  --on-navy-accent: #80e9ff;
   --warn-line: #e4d5a3;
   --warn-soft: #fff8dc;
   --warn-ink: #775d13;
@@ -131,7 +127,7 @@
   --muted-foreground: #a1a1aa;
   --accent: #27272a;
   --accent-foreground: #fafafa;
-  --destructive: #7f1d1d;
+  --destructive: #c0453c;
   --destructive-foreground: #fafafa;
   --border: #27272a;
   --input: #27272a;
@@ -157,7 +153,6 @@
   --danger-line: #6b2b27;
   --danger-soft: #2c1515;
   --danger-ink: #ff9d94;
-  --danger: #c0453c;
   --warn-line: #5e4d1a;
   --warn-soft: #2a2310;
   --warn-ink: #e8c766;
@@ -169,8 +164,11 @@ body {
   margin: 0;
 }
 
-a {
-  color: inherit;
+/* In the base layer so a text-* utility on a link wins without `!`. */
+@layer base {
+  a {
+    color: inherit;
+  }
 }
 
 /* Temporary ui.sh comparison variants. Remove after a direction is selected. */
