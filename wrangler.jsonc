@@ -27,7 +27,13 @@
 		}
 	],
 	"observability": {
-		"enabled": true
+		// `enabled` turns on logs only; traces need their own switch.
+		"enabled": true,
+		"traces": {
+			"enabled": true,
+			// Stored traces are billed (from 2026-12-01): trace 10% of requests.
+			"head_sampling_rate": 0.1
+		}
 	},
 	"upload_source_maps": true
 	/**

@@ -5,6 +5,7 @@ import {
   getAvailableSlots,
   getBookingOptions,
 } from "@/lib/clipper/data";
+import { logError } from "@/lib/clipper/log";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export default async function Home() {
     getBookingOptions(),
     // A slot lookup failure shouldn't take down the page; the form can refetch.
     getAvailableSlots(DEFAULT_NEIGHBORHOOD, DEFAULT_PACKAGE_ID).catch((error: unknown) => {
-      console.error("Could not load default booking slots", error);
+      logError("Could not load default booking slots", error);
       return [];
     }),
   ]);

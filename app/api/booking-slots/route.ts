@@ -1,4 +1,5 @@
 import { getAppointmentIdByReference, getAvailableSlots } from "@/lib/clipper/data";
+import { logError } from "@/lib/clipper/log";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
       slots: await getAvailableSlots(neighborhood, packageId, { excludeAppointmentId }),
     });
   } catch (error) {
-    console.error("Could not load booking slots", error);
+    logError("Could not load booking slots", error, { neighborhood, packageId });
 
     return Response.json(
       { ok: false, error: "We could not load available times." },
