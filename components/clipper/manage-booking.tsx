@@ -10,7 +10,7 @@ import { useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CUSTOMER_CHANGE_CUTOFF_HOURS } from "@/lib/clipper/constants";
+import { BOOKING_SECTION_ID, CUSTOMER_CHANGE_CUTOFF_HOURS } from "@/lib/clipper/constants";
 import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
@@ -196,7 +196,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
             <p className="font-semibold text-ink">This visit was cancelled.</p>
             <p className="mt-1">Cancelled visits can’t be restored, but you can book a new one anytime.</p>
           </div>
-          <Link href="/#book-prism" className="inline-flex items-center gap-2 font-bold text-brand-ink hover:text-ink">
+          <Link href={`/#${BOOKING_SECTION_ID}`} className="inline-flex items-center gap-2 font-bold text-brand-ink hover:text-ink">
             Book a new visit <ArrowUpRight aria-hidden="true" className="size-4" />
           </Link>
         </div>

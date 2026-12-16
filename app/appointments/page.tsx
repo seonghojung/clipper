@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { ThemeToggle } from "@/components/clipper/theme-toggle";
+import { SiteFooter, SiteHeader } from "@/components/clipper/site-header";
+import { BOOKING_SECTION_ID } from "@/lib/clipper/constants";
 import { countUpcomingAppointments, getAppointments } from "@/lib/clipper/data";
 import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 
@@ -12,13 +13,7 @@ export default async function AppointmentsPage() {
 
   return (
     <main className="min-h-screen bg-canvas text-ink">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-6 sm:px-8">
-        <Link href="/" className="text-2xl font-black tracking-[-0.07em]">clipper</Link>
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
-          <Link href="/#book-prism" className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold !text-white">Book a visit ›</Link>
-        </div>
-      </header>
+      <SiteHeader className="max-w-6xl px-5 sm:px-8" />
 
       <section className="mx-auto max-w-6xl px-5 pb-24 pt-14 sm:px-8 sm:pt-20">
         <p className="text-sm font-bold text-brand-ink">Your visits · {upcomingCount} upcoming</p>
@@ -35,9 +30,12 @@ export default async function AppointmentsPage() {
             ))}
           </div>
         ) : (
-          <div className="mt-12 rounded-2xl border border-line bg-surface p-8 sm:p-12"><h2 className="text-2xl font-bold tracking-[-0.04em]">No appointments yet.</h2><p className="mt-3 text-ink-muted">When you book a visit, it will appear here.</p><Link href="/#book-prism" className="mt-7 inline-flex rounded-full bg-navy px-6 py-3 text-sm font-bold !text-white">Book your first visit ›</Link></div>
+          <div className="mt-12 rounded-2xl border border-line bg-surface p-8 sm:p-12"><h2 className="text-2xl font-bold tracking-[-0.04em]">No appointments yet.</h2><p className="mt-3 text-ink-muted">When you book a visit, it will appear here.</p><Link href={`/#${BOOKING_SECTION_ID}`} className="mt-7 inline-flex rounded-full bg-navy px-6 py-3 text-sm font-bold !text-white">Book your first visit ›</Link></div>
         )}
       </section>
+      <div className="mx-auto max-w-6xl px-5 pb-10 sm:px-8">
+        <SiteFooter />
+      </div>
     </main>
   );
 }
