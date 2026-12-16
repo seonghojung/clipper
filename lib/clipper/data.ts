@@ -287,16 +287,12 @@ export async function authorizeCustomerChange(
   petName: string,
   now: Date = new Date(),
 ): Promise<CustomerChangeAuthorization> {
-  const [appointment] = await getDatabase()
-    .select()
-    .from(appointments)
-    .where(eq(appointments.bookingReference, reference))
-    .limit(1);
+  const appointment = await getAppointmentRow(reference);
 
   if (!appointment) {
     return { ok: false, status: 404, error: "Booking was not found." };
   }
-  if (normalizePetName(appointment.petName) !== normalizePetName(petName)) {
+  if (!petNameMatches(appointment, petName)) {
     return { ok: false, status: 403, error: "That pet name doesn't match this booking." };
   }
   if (!isModifiableStatus(appointment.status)) {
@@ -313,19 +309,27 @@ export async function authorizeCustomerChange(
 }
 
 /**
- * The canonical reference of the booking with `reference` whose pet name matches (case and
- * surrounding spaces ignored), or null. Accepts the reference in any case, with or without "CLP-".
+ * The canonical reference of the booking with `reference` whose pet name matches, or null.
+ * Accepts the reference as customers type it: any case, with or without "CLP-".
  */
 export async function findBookingReference(reference: string, petName: string): Promise<string | null> {
   const code = reference.trim().toUpperCase();
-  const canonical = code.startsWith("CLP-") ? code : `CLP-${code}`;
-  const [row] = await getDatabase()
-    .select({ bookingReference: appointments.bookingReference, petName: appointments.petName })
+  const appointment = await getAppointmentRow(code.startsWith("CLP-") ? code : `CLP-${code}`);
+  return appointment && petNameMatches(appointment, petName) ? appointment.bookingReference : null;
+}
+
+async function getAppointmentRow(reference: string): Promise<Appointment | undefined> {
+  const [appointment] = await getDatabase()
+    .select()
     .from(appointments)
-    .where(eq(appointments.bookingReference, canonical))
+    .where(eq(appointments.bookingReference, reference))
     .limit(1);
-  if (!row || normalizePetName(row.petName) !== normalizePetName(petName)) return null;
-  return row.bookingReference;
+  return appointment;
+}
+
+/** The pet-name check customers pass to see or change a booking: case and surrounding spaces ignored. */
+function petNameMatches(appointment: Appointment, petName: string): boolean {
+  return normalizePetName(appointment.petName) === normalizePetName(petName);
 }
 
 /** The id of the booking with `reference`, or null. */

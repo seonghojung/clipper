@@ -2,7 +2,7 @@ import { findBookingReference } from "@/lib/clipper/data";
 import { logError } from "@/lib/clipper/log";
 import { readJsonBody } from "@/lib/clipper/request";
 
-/** The same answer for an unknown reference and a wrong pet name, so neither can be probed alone. */
+/** One answer for an unknown reference and a wrong pet name: this form doesn't say which was wrong. */
 function notFound(): Response {
   return Response.json(
     { ok: false, error: "We couldn’t find a booking with that reference and pet name." },
