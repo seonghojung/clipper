@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 
 import { formatSeoulDay, formatSeoulTime, seoulParts } from "@/lib/clipper/time";
 import type { AvailableSlot } from "@/lib/clipper/types";
@@ -42,6 +42,8 @@ type SlotPickerProps = {
  */
 export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, emptyMessage }: SlotPickerProps) {
   const slotGroups = useMemo(() => groupSlotsBySeoulDay(slots), [slots]);
+  // One radio group across every day: one Tab stop, arrow keys move between times.
+  const radioName = useId();
   const [activeDay, setActiveDay] = useState<string | null>(null);
 
   // Derived during render: the tapped day if it still has slots, else the selected slot's day, else the first.
@@ -70,17 +72,21 @@ export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, empty
 
       <div className="grid gap-5 sm:grid-cols-2">
         {slotGroups.map((group) => (
-          <div key={group.dateKey} className={cn(group.dateKey !== visibleDay && "hidden sm:block")}>
-            <p className={cn("mb-2 text-sm font-bold text-ink", slotGroups.length > 1 && "sr-only sm:not-sr-only")}>{group.dateLabel}</p>
+          // A fieldset per day, so each time is read with its day ("Fri, Dec 18, 10:00 AM").
+          <fieldset key={group.dateKey} className={cn("min-w-0", group.dateKey !== visibleDay && "hidden sm:block")}>
+            <legend className={cn("mb-2 text-sm font-bold text-ink", slotGroups.length > 1 && "sr-only sm:not-sr-only")}>{group.dateLabel}</legend>
             <div className="grid grid-cols-2 gap-2 min-[360px]:grid-cols-3 sm:grid-cols-2">
               {group.slots.map((slot) => {
                 const selected = selectedStartsAt === slot.startsAt;
                 return (
-                  <button type="button" key={slot.startsAt} aria-pressed={selected} disabled={isLoading} onClick={() => onSelect(slot.startsAt)} className={cn("rounded-md border px-2 py-3 text-sm font-bold sm:px-3", selected ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink-body")}>{slot.timeLabel}</button>
+                  <label key={slot.startsAt} className={cn("relative cursor-pointer rounded-md border px-2 py-3 text-center text-sm font-bold sm:px-3 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand has-[:focus-visible]:ring-offset-2", selected ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink-body", isLoading && "cursor-default")}>
+                    <input type="radio" name={radioName} value={slot.startsAt} checked={selected} disabled={isLoading} onChange={() => onSelect(slot.startsAt)} className="sr-only" />
+                    {slot.timeLabel}
+                  </label>
                 );
               })}
             </div>
-          </div>
+          </fieldset>
         ))}
         {!isLoading && slotGroups.length === 0 ? <p className="text-sm text-ink-muted">{emptyMessage}</p> : null}
       </div>

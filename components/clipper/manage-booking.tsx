@@ -3,7 +3,7 @@
 import { ArrowUpRight, CalendarClock, Phone, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 // Direct imports: the @/components/ui barrel would pull Radix Select/RadioGroup
 // and react-day-picker into this client bundle.
@@ -47,6 +47,7 @@ async function readError(response: Response, fallback: string): Promise<string> 
 
 export function ManageBooking({ reference, neighborhood, packageId, startsAt, priceCents, packages, state }: ManageBookingProps) {
   const router = useRouter();
+  const packageRadioName = useId();
   const [panel, setPanel] = useState<Panel>("none");
   const [petName, setPetName] = useState("");
   const [selectedPackageId, setSelectedPackageId] = useState(packageId);
@@ -258,7 +259,8 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
                   const selected = selectedPackageId === pkg.id;
                   const current = pkg.id === packageId;
                   return (
-                    <button type="button" key={pkg.id} aria-pressed={selected} onClick={() => handlePackageChange(pkg.id)} className={cn("grid w-full grid-cols-[1fr_auto] items-center gap-5 px-1 py-4 text-left", selected ? "" : "opacity-70 hover:opacity-100")}>
+                    <label key={pkg.id} className={cn("relative grid w-full cursor-pointer grid-cols-[1fr_auto] items-center gap-5 rounded-md px-1 py-4 text-left has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand", selected ? "" : "opacity-70 hover:opacity-100")}>
+                      <input type="radio" name={packageRadioName} value={pkg.id} checked={selected} onChange={() => handlePackageChange(pkg.id)} className="sr-only" />
                       <span className="flex items-center gap-2 font-bold text-ink">
                         <span className={cn("size-2 rounded-full", selected ? "bg-brand" : "bg-line")} />
                         {pkg.name}
@@ -269,7 +271,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
                         <span className="block text-sm font-bold text-ink">{formatMoney(current ? priceCents : pkg.priceCents)}</span>
                         {pkg.durationMinutes} min
                       </span>
-                    </button>
+                    </label>
                   );
                 })}
               </div>
