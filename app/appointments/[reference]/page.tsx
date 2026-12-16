@@ -2,7 +2,6 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cache } from "react";
 
 import { AppointmentCard } from "@/components/clipper/appointment-card";
 import { BookingConfirmation } from "@/components/clipper/booking-confirmation";
@@ -16,19 +15,18 @@ type AppointmentPageProps = {
 
 export const dynamic = "force-dynamic";
 
-// generateMetadata and the page both need the booking: read it once per request.
-const getAppointment = cache(getAppointmentByReference);
-
-export async function generateMetadata({ params }: Pick<AppointmentPageProps, "params">): Promise<Metadata> {
+// Reference only: it's already in the URL, while the pet name would put the second half of what
+// changes or cancels a visit into tab titles and browser history. An unknown reference renders
+// not-found.tsx, whose own title replaces this one.
+export async function generateMetadata({ params }: AppointmentPageProps): Promise<Metadata> {
   const { reference } = await params;
-  const appointment = await getAppointment(reference);
-  return { title: appointment ? `${appointment.pet.name}'s visit · ${appointment.reference}` : "Visit not found" };
+  return { title: `Visit ${reference}` };
 }
 
 export default async function AppointmentPage({ params }: AppointmentPageProps) {
   const { reference } = await params;
   const [appointment, { packages }] = await Promise.all([
-    getAppointment(reference),
+    getAppointmentByReference(reference),
     getBookingOptions(),
   ]);
 
