@@ -1,19 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { startTransition, useId, useRef, useState, useTransition } from "react";
+import { startTransition, useRef, useState, useTransition } from "react";
 
 // Direct imports: the @/components/ui barrel would pull Radix Select/RadioGroup
 // and react-day-picker into this client bundle.
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { MAX_APARTMENT_LENGTH } from "@/lib/clipper/constants";
 import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
 
+import { Field } from "./field";
 import { SlotPicker } from "./slot-picker";
 
 export type BookingFlowData = {
@@ -43,7 +43,6 @@ const BREEDS = [
 ];
 
 const legendClassName = "text-lg font-bold tracking-[-0.025em] text-ink";
-const fieldLabelClassName = "block text-xs font-bold text-ink-muted";
 
 export function BookingFlow({
   sectionId = "book",
@@ -54,12 +53,6 @@ export function BookingFlow({
   initialSlots,
 }: BookingFlowData & { sectionId?: string }) {
   const router = useRouter();
-  const fieldId = useId();
-  const petNameId = `${fieldId}-pet-name`;
-  const breedId = `${fieldId}-breed`;
-  const addressId = `${fieldId}-address`;
-  const neighborhoodId = `${fieldId}-neighborhood`;
-  const apartmentId = `${fieldId}-apartment`;
   const [petName, setPetName] = useState("Luna");
   const [petBreed, setPetBreed] = useState("Miniature Poodle");
   const [selectedPackageId, setSelectedPackageId] = useState(initialPackageId);
@@ -187,14 +180,12 @@ export function BookingFlow({
               <fieldset>
                 <legend className={cn(legendClassName, "mb-4")}>1. Who are we grooming?</legend>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <Label htmlFor={petNameId} className={fieldLabelClassName}>Pet name</Label>
-                    <Input id={petNameId} value={petName} onChange={(event) => setPetName(event.target.value)} placeholder="e.g. Luna" className="mt-2 h-12 rounded-md border-line bg-surface px-4 text-base font-normal text-ink focus-visible:ring-brand" />
-                  </div>
-                  <div>
-                    <Label htmlFor={breedId} className={fieldLabelClassName}>Breed</Label>
-                    <select id={breedId} value={petBreed} onChange={(event) => setPetBreed(event.target.value)} className="mt-2 h-12 w-full rounded-md border border-line bg-surface px-4 text-base font-normal text-ink outline-none focus:border-brand"><option value="">Choose a breed</option>{BREEDS.map((breed) => <option key={breed}>{breed}</option>)}</select>
-                  </div>
+                  <Field label="Pet name">
+                    {(id) => <Input id={id} value={petName} onChange={(event) => setPetName(event.target.value)} placeholder="e.g. Luna" className="h-12 rounded-md border-line bg-surface px-4 text-base text-ink focus-visible:ring-brand" />}
+                  </Field>
+                  <Field label="Breed">
+                    {(id) => <select id={id} value={petBreed} onChange={(event) => setPetBreed(event.target.value)} className="h-12 w-full rounded-md border border-line bg-surface px-4 text-base text-ink outline-none focus:border-brand"><option value="">Choose a breed</option>{BREEDS.map((breed) => <option key={breed}>{breed}</option>)}</select>}
+                  </Field>
                 </div>
               </fieldset>
 
@@ -219,19 +210,16 @@ export function BookingFlow({
               <fieldset>
                 <legend className={cn(legendClassName, "mb-4")}>3. Where should we arrive?</legend>
                 <div className="grid gap-3 sm:grid-cols-[1.25fr_0.75fr]">
-                  <div>
-                    <Label htmlFor={addressId} className={fieldLabelClassName}>Street address</Label>
-                    <Input id={addressId} value={address} onChange={(event) => setAddress(event.target.value)} placeholder="e.g. 42 Itaewon-ro 27ga-gil" className="mt-2 h-12 rounded-md border-line bg-surface px-4 focus-visible:ring-brand" />
-                  </div>
-                  <div>
-                    <Label htmlFor={neighborhoodId} className={fieldLabelClassName}>Neighborhood</Label>
-                    <select id={neighborhoodId} value={selectedNeighborhood} onChange={(event) => handleNeighborhoodChange(event.target.value)} className="mt-2 h-12 w-full rounded-md border border-line bg-surface px-4 text-base outline-none sm:text-sm"><option value="">Choose a neighborhood</option>{neighborhoods.map((neighborhood) => <option key={neighborhood} value={neighborhood}>{neighborhood}</option>)}</select>
-                  </div>
+                  <Field label="Street address">
+                    {(id) => <Input id={id} value={address} onChange={(event) => setAddress(event.target.value)} placeholder="e.g. 42 Itaewon-ro 27ga-gil" className="h-12 rounded-md border-line bg-surface px-4 focus-visible:ring-brand" />}
+                  </Field>
+                  <Field label="Neighborhood">
+                    {(id) => <select id={id} value={selectedNeighborhood} onChange={(event) => handleNeighborhoodChange(event.target.value)} className="h-12 w-full rounded-md border border-line bg-surface px-4 text-base outline-none sm:text-sm"><option value="">Choose a neighborhood</option>{neighborhoods.map((neighborhood) => <option key={neighborhood} value={neighborhood}>{neighborhood}</option>)}</select>}
+                  </Field>
                 </div>
-                <div className="mt-3">
-                  <Label htmlFor={apartmentId} className={fieldLabelClassName}>Apartment, floor, or gate code <span className="font-normal">(optional)</span></Label>
-                  <Input id={apartmentId} value={apartment} onChange={(event) => setApartment(event.target.value)} maxLength={MAX_APARTMENT_LENGTH} placeholder="e.g. 1203, gate code 4589" className="mt-2 h-11 rounded-md border-line bg-surface px-4" />
-                </div>
+                <Field label={<>Apartment, floor, or gate code <span className="font-normal">(optional)</span></>} className="mt-3">
+                  {(id) => <Input id={id} value={apartment} onChange={(event) => setApartment(event.target.value)} maxLength={MAX_APARTMENT_LENGTH} placeholder="e.g. 1203, gate code 4589" className="h-11 rounded-md border-line bg-surface px-4" />}
+                </Field>
               </fieldset>
 
               <fieldset aria-busy={isLoadingSlots}>
