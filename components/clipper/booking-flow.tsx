@@ -8,7 +8,7 @@ import { startTransition, useRef, useState, useTransition } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MAX_APARTMENT_LENGTH } from "@/lib/clipper/constants";
+import { DOG_BREEDS, MAX_APARTMENT_LENGTH, MAX_OTHER_BREED_LENGTH } from "@/lib/clipper/constants";
 import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
@@ -23,23 +23,8 @@ export type BookingFlowData = {
   initialSlots: AvailableSlot[];
 };
 
-const BREEDS = [
-  "Golden Retriever",
-  "Labrador Retriever",
-  "French Bulldog",
-  "German Shepherd",
-  "Poodle",
-  "Miniature Poodle",
-  "Pomeranian",
-  "Shiba Inu",
-  "Welsh Corgi",
-  "Yorkshire Terrier",
-  "Maltese",
-  "Bichon Frise",
-  "Shih Tzu",
-  "Chihuahua",
-  "Mixed Breed",
-];
+/** Select value for "Other", which reveals a free-text breed field. */
+const OTHER_BREED = "__other__";
 
 const legendClassName = "text-lg font-bold tracking-[-0.025em] text-ink";
 
@@ -54,6 +39,7 @@ export function BookingFlow({
   const router = useRouter();
   const [petName, setPetName] = useState("Luna");
   const [petBreed, setPetBreed] = useState("Miniature Poodle");
+  const [otherBreed, setOtherBreed] = useState("");
   const [selectedPackageId, setSelectedPackageId] = useState(initialPackageId);
   const [selectedNeighborhood, setSelectedNeighborhood] = useState(initialNeighborhood);
   const [address, setAddress] = useState("42 Itaewon-ro 27ga-gil");
@@ -70,6 +56,7 @@ export function BookingFlow({
   const selectedPackage = packages.find((pkg) => pkg.id === selectedPackageId);
   const totalPrice = selectedPackage?.priceCents ?? 0;
   const durationMinutes = selectedPackage?.durationMinutes ?? 0;
+  const breed = petBreed === OTHER_BREED ? otherBreed.trim() : petBreed;
 
   function loadSlots(neighborhood: string, packageId: string) {
     slotsRequest.current?.abort();
@@ -119,7 +106,7 @@ export function BookingFlow({
   }
 
   async function validateAndSubmit() {
-    if (!petName.trim() || !petBreed || !selectedPackageId || !selectedNeighborhood || !address.trim() || !selectedStartsAt) {
+    if (!petName.trim() || !breed || !selectedPackageId || !selectedNeighborhood || !address.trim() || !selectedStartsAt) {
       setFormError("Please complete each step before booking your Clipper visit.");
       return;
     }
@@ -132,7 +119,7 @@ export function BookingFlow({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           petName: petName.trim(),
-          petBreed,
+          petBreed: breed,
           packageId: selectedPackageId,
           neighborhood: selectedNeighborhood,
           address: address.trim(),
@@ -180,7 +167,10 @@ export function BookingFlow({
                 <legend className={cn(legendClassName, "mb-4")}>1. Who are we grooming?</legend>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="text-xs font-bold text-ink-muted">Pet name<Input aria-label="Pet name" value={petName} onChange={(event) => setPetName(event.target.value)} placeholder="e.g. Luna" className="mt-2 h-12 rounded-md border-line bg-surface px-4 text-base font-normal text-ink focus-visible:ring-brand" /></label>
-                  <label className="text-xs font-bold text-ink-muted">Breed<select aria-label="Breed" value={petBreed} onChange={(event) => setPetBreed(event.target.value)} className="mt-2 h-12 w-full rounded-md border border-line bg-surface px-4 text-base font-normal text-ink outline-none focus:border-brand"><option value="">Choose a breed</option>{BREEDS.map((breed) => <option key={breed}>{breed}</option>)}</select></label>
+                  <label className="text-xs font-bold text-ink-muted">Breed<select aria-label="Breed" value={petBreed} onChange={(event) => setPetBreed(event.target.value)} className="mt-2 h-12 w-full rounded-md border border-line bg-surface px-4 text-base font-normal text-ink outline-none focus:border-brand"><option value="">Choose a breed</option>{DOG_BREEDS.map((name) => <option key={name}>{name}</option>)}<option value={OTHER_BREED}>Other (type it in)</option></select></label>
+                  {petBreed === OTHER_BREED ? (
+                    <label className="text-xs font-bold text-ink-muted sm:col-start-2">Your dog’s breed<Input aria-label="Your dog’s breed" value={otherBreed} onChange={(event) => setOtherBreed(event.target.value)} maxLength={MAX_OTHER_BREED_LENGTH} placeholder="e.g. Jindo mix" className="mt-2 h-12 rounded-md border-line bg-surface px-4 text-base font-normal text-ink focus-visible:ring-brand" /></label>
+                  ) : null}
                 </div>
               </fieldset>
 
