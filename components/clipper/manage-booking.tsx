@@ -11,7 +11,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CUSTOMER_CHANGE_CUTOFF_HOURS } from "@/lib/clipper/constants";
-import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
+import { formatDuration, formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
 
@@ -267,7 +267,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
                       <span className="text-right text-xs text-ink-subtle">
                         {/* The current service keeps the price it was booked at. */}
                         <span className="block text-sm font-bold text-ink">{formatMoney(current ? priceCents : pkg.priceCents)}</span>
-                        {pkg.durationMinutes} min
+                        {formatDuration(pkg.durationMinutes)}
                       </span>
                     </button>
                   );

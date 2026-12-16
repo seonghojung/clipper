@@ -2,13 +2,17 @@
 
 import { useMemo, useState } from "react";
 
-import { formatSeoulDay, formatSeoulTime, seoulParts } from "@/lib/clipper/time";
+import { formatSeoulDay, formatSeoulMonthDay, formatSeoulTime, formatSeoulWeekdayShort, seoulParts } from "@/lib/clipper/time";
 import type { AvailableSlot } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
 
 type SlotGroup = {
   dateKey: string;
+  /** "Fri, Aug 21" */
   dateLabel: string;
+  /** "Fri" and "Aug 21", for the phone day strip. */
+  weekdayLabel: string;
+  monthDayLabel: string;
   slots: { startsAt: string; timeLabel: string }[];
 };
 
@@ -19,7 +23,13 @@ function groupSlotsBySeoulDay(slots: AvailableSlot[]): SlotGroup[] {
     const { dateKey } = seoulParts(date);
     let group = groups.get(dateKey);
     if (!group) {
-      group = { dateKey, dateLabel: formatSeoulDay(date), slots: [] };
+      group = {
+        dateKey,
+        dateLabel: formatSeoulDay(date),
+        weekdayLabel: formatSeoulWeekdayShort(date),
+        monthDayLabel: formatSeoulMonthDay(date),
+        slots: [],
+      };
       groups.set(dateKey, group);
     }
     group.slots.push({ startsAt: slot.startsAt, timeLabel: formatSeoulTime(date) });
@@ -56,11 +66,10 @@ export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, empty
         <div role="tablist" aria-label="Day" className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 [contain:inline-size] sm:hidden">
           {slotGroups.map((group) => {
             const active = group.dateKey === visibleDay;
-            const [weekday, monthDay] = group.dateLabel.split(", ");
             return (
               <button type="button" role="tab" key={group.dateKey} aria-selected={active} disabled={isLoading} onClick={() => setActiveDay(group.dateKey)} className={cn("relative flex min-w-[4.25rem] shrink-0 flex-col items-center rounded-lg border px-3 py-2 text-xs font-bold", active ? "border-navy bg-navy text-white" : "border-line bg-surface text-ink-body")}>
-                <span className={active ? "text-[#adbdcc]" : "text-ink-subtle"}>{weekday}</span>
-                <span className="mt-0.5 text-sm">{monthDay}</span>
+                <span className={active ? "text-[#adbdcc]" : "text-ink-subtle"}>{group.weekdayLabel}</span>
+                <span className="mt-0.5 text-sm">{group.monthDayLabel}</span>
                 {group.dateKey === selectedDay ? <span aria-label="has your selected time" className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-brand" /> : null}
               </button>
             );

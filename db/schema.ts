@@ -20,6 +20,7 @@ export const groomingPackages = sqliteTable("grooming_packages", {
   name: text("name").notNull(),
   description: text("description").notNull(),
   durationMinutes: integer("duration_minutes").notNull(),
+  // Whole won despite the name: KRW has no minor unit (95000 = ₩95,000).
   priceCents: integer("price_cents").notNull(),
 });
 
@@ -67,6 +68,7 @@ export const appointments = sqliteTable("appointments", {
   startsAt: integer("starts_at", { mode: "timestamp_ms" }).notNull(),
   endsAt: integer("ends_at", { mode: "timestamp_ms" }).notNull(),
   status: text("status").notNull().default("confirmed"),
+  // Whole won despite the name: KRW has no minor unit (95000 = ₩95,000).
   priceCents: integer("price_cents").notNull(),
   notes: text("notes"),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),

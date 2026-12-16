@@ -47,10 +47,20 @@ function toDate(value: DateInput): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-const dayFormatter = new Intl.DateTimeFormat("en-US", { timeZone: SEOUL_TIME_ZONE, weekday: "short", month: "short", day: "numeric" });
-const longDateFormatter = new Intl.DateTimeFormat("en-US", { timeZone: SEOUL_TIME_ZONE, weekday: "long", month: "long", day: "numeric", year: "numeric" });
-const weekdayMonthDayFormatter = new Intl.DateTimeFormat("en-US", { timeZone: SEOUL_TIME_ZONE, weekday: "long", month: "long", day: "numeric" });
-const timeFormatter = new Intl.DateTimeFormat("en-US", { timeZone: SEOUL_TIME_ZONE, hour: "numeric", minute: "2-digit" });
+/** Locale for every date, time, money and duration string the app shows. */
+const LOCALE = "en-US";
+
+const seoul = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(LOCALE, { timeZone: SEOUL_TIME_ZONE, ...options });
+
+const dayFormatter = seoul({ weekday: "short", month: "short", day: "numeric" });
+const weekdayShortFormatter = seoul({ weekday: "short" });
+const monthDayFormatter = seoul({ month: "short", day: "numeric" });
+const longDateFormatter = seoul({ weekday: "long", month: "long", day: "numeric", year: "numeric" });
+const weekdayMonthDayFormatter = seoul({ weekday: "long", month: "long", day: "numeric" });
+const timeFormatter = seoul({ hour: "numeric", minute: "2-digit" });
+const dateTimeFormatter = seoul({ weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const dateTimeWithYearFormatter = seoul({ weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 
 function withFallback(format: (date: Date) => string) {
   return (value: DateInput, fallback = ""): string => {
@@ -62,6 +72,12 @@ function withFallback(format: (date: Date) => string) {
 /** "Fri, Aug 21" */
 export const formatSeoulDay = withFallback((date) => dayFormatter.format(date));
 
+/** "Fri" */
+export const formatSeoulWeekdayShort = withFallback((date) => weekdayShortFormatter.format(date));
+
+/** "Aug 21" */
+export const formatSeoulMonthDay = withFallback((date) => monthDayFormatter.format(date));
+
 /** "Friday, August 21, 2026" */
 export const formatSeoulLongDate = withFallback((date) => longDateFormatter.format(date));
 
@@ -71,11 +87,32 @@ export const formatSeoulWeekdayDate = withFallback((date) => weekdayMonthDayForm
 /** "10:00 AM" */
 export const formatSeoulTime = withFallback((date) => timeFormatter.format(date));
 
-/** "Fri, Aug 21 · 10:00 AM" */
-export const formatSeoulDateTime = withFallback(
-  (date) => `${dayFormatter.format(date)} · ${timeFormatter.format(date)}`,
-);
+/** "Fri, Aug 21, 10:00 AM"; the year is added when it isn't the current Seoul year. */
+export const formatSeoulDateTime = withFallback((date) => {
+  const sameYear = seoulParts(date).dateKey.slice(0, 4) === seoulParts(new Date()).dateKey.slice(0, 4);
+  return (sameYear ? dateTimeFormatter : dateTimeWithYearFormatter).format(date);
+});
 
+/** "10:00 – 11:30 AM", or the fallback when either end is missing. */
+export function formatSeoulTimeRange(start: DateInput, end: DateInput, fallback = ""): string {
+  const startDate = toDate(start);
+  const endDate = toDate(end);
+  return startDate && endDate ? timeFormatter.formatRange(startDate, endDate) : fallback;
+}
+
+const moneyFormatter = new Intl.NumberFormat("ko-KR", { style: "currency", currency: "KRW" });
+
+/**
+ * "₩95,000". Despite the `priceCents` name used across the schema, amounts are whole won: KRW has
+ * no minor unit, so 95000 is ₩95,000. Never divide by 100.
+ */
 export function formatMoney(cents: number | null | undefined, fallback = ""): string {
-  return typeof cents === "number" ? `₩${cents.toLocaleString("ko-KR")}` : fallback;
+  return typeof cents === "number" ? moneyFormatter.format(cents) : fallback;
+}
+
+const durationFormatter = new Intl.NumberFormat(LOCALE, { style: "unit", unit: "minute", unitDisplay: "short" });
+
+/** "90 min" */
+export function formatDuration(minutes: number | null | undefined, fallback = ""): string {
+  return typeof minutes === "number" ? durationFormatter.format(minutes) : fallback;
 }
