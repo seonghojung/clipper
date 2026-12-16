@@ -34,7 +34,7 @@ type Panel = "none" | "reschedule" | "cancel";
 const PHONE_DISPLAY = "02-555-0142";
 const PHONE_HREF = "tel:+8225550142";
 
-const inputClassName = "mt-2 h-11 rounded-md border-[#dbe3ef] bg-white px-4 text-base font-normal text-[#0a2540] focus-visible:ring-[#635bff]";
+const inputClassName = "mt-2 h-11 rounded-md border-line bg-surface px-4 text-base font-normal text-ink focus-visible:ring-brand";
 
 async function readError(response: Response, fallback: string): Promise<string> {
   try {
@@ -184,19 +184,19 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
   }
 
   const noticeBanner = notice ? (
-    <Alert className="mb-4 border-[#bfe8db] bg-[#e7f8f1] text-[#08775d]"><AlertDescription>{notice}</AlertDescription></Alert>
+    <Alert className="mb-4 border-success-line bg-success-soft text-success-ink"><AlertDescription>{notice}</AlertDescription></Alert>
   ) : null;
 
   if (state === "cancelled") {
     return (
       <div className="mt-8">
         {noticeBanner}
-        <div className="flex flex-col gap-4 rounded-2xl border border-[#dbe3ef] bg-white px-5 py-5 text-sm text-[#53627a] sm:flex-row sm:items-center sm:justify-between sm:px-7">
+        <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface px-5 py-5 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-7">
           <div>
-            <p className="font-semibold text-[#0a2540]">This visit was cancelled.</p>
+            <p className="font-semibold text-ink">This visit was cancelled.</p>
             <p className="mt-1">Cancelled visits can’t be restored, but you can book a new one anytime.</p>
           </div>
-          <Link href="/#book-prism" className="inline-flex items-center gap-2 font-bold text-[#635bff] hover:text-[#0a2540]">
+          <Link href="/#book-prism" className="inline-flex items-center gap-2 font-bold text-brand-ink hover:text-ink">
             Book a new visit <ArrowUpRight aria-hidden="true" className="size-4" />
           </Link>
         </div>
@@ -208,12 +208,12 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
     return (
       <div className="mt-8">
         {noticeBanner}
-        <div className="flex flex-col gap-4 rounded-2xl border border-[#dbe3ef] bg-white px-5 py-5 text-sm text-[#53627a] sm:flex-row sm:items-center sm:justify-between sm:px-7">
+        <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface px-5 py-5 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-7">
           <div>
-            <p className="font-semibold text-[#0a2540]">Need to change something?</p>
+            <p className="font-semibold text-ink">Need to change something?</p>
             <p className="mt-1">Online changes close {CUSTOMER_CHANGE_CUTOFF_HOURS} hours before your visit. Give our tiny team a call and we&apos;ll take care of it.</p>
           </div>
-          <a href={PHONE_HREF} className="inline-flex items-center gap-2 font-bold text-[#635bff] hover:text-[#0a2540]">
+          <a href={PHONE_HREF} className="inline-flex items-center gap-2 font-bold text-brand-ink hover:text-ink">
             <Phone aria-hidden="true" className="size-4" /> {PHONE_DISPLAY}
           </a>
         </div>
@@ -222,7 +222,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
   }
 
   const petNameField = (
-    <label className="block text-xs font-bold text-[#53627a]">
+    <label className="block text-xs font-bold text-ink-muted">
       Pet name on this booking
       <Input aria-label="Pet name on this booking" value={petName} onChange={(event) => { setPetName(event.target.value); setError(""); }} placeholder="e.g. Luna" autoComplete="off" className={inputClassName} />
     </label>
@@ -231,42 +231,42 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
   return (
     <div className="mt-8">
       {noticeBanner}
-      <section aria-labelledby="manage-booking-heading" className="rounded-2xl border border-[#dbe3ef] bg-white text-sm text-[#53627a]">
+      <section aria-labelledby="manage-booking-heading" className="rounded-2xl border border-line bg-surface text-sm text-ink-muted">
         <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
           <div>
-            <p id="manage-booking-heading" className="font-semibold text-[#0a2540]">Need to change something?</p>
+            <p id="manage-booking-heading" className="font-semibold text-ink">Need to change something?</p>
             <p className="mt-1">Reschedule or cancel online until {CUSTOMER_CHANGE_CUTOFF_HOURS} hours before your visit.</p>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-            <Button type="button" variant="outline" aria-expanded={panel === "reschedule"} onClick={() => (panel === "reschedule" ? closePanel() : openPanel("reschedule"))} className="rounded-full border-[#dbe3ef] font-bold text-[#0a2540]">
+            <Button type="button" variant="outline" aria-expanded={panel === "reschedule"} onClick={() => (panel === "reschedule" ? closePanel() : openPanel("reschedule"))} className="rounded-full border-line font-bold text-ink">
               <CalendarClock aria-hidden="true" className="size-4" /> Reschedule
             </Button>
-            <Button type="button" variant="outline" aria-expanded={panel === "cancel"} onClick={() => (panel === "cancel" ? closePanel() : openPanel("cancel"))} className="rounded-full border-[#f3c4c0] font-bold text-[#9f3f38] hover:bg-[#fff0ef] hover:text-[#9f3f38]">
+            <Button type="button" variant="outline" aria-expanded={panel === "cancel"} onClick={() => (panel === "cancel" ? closePanel() : openPanel("cancel"))} className="rounded-full border-danger-line font-bold text-danger-ink hover:bg-danger-soft hover:text-danger-ink">
               <XCircle aria-hidden="true" className="size-4" /> Cancel visit
             </Button>
           </div>
         </div>
 
         {panel === "reschedule" ? (
-          <div className="space-y-7 border-t border-[#e6ebf1] px-5 py-6 sm:px-7">
-            {error ? <Alert className="border-[#f3aaa0] bg-[#fff3f0] text-[#8f3d30]"><AlertDescription>{error}</AlertDescription></Alert> : null}
+          <div className="space-y-7 border-t border-line-soft px-5 py-6 sm:px-7">
+            {error ? <Alert className="border-danger-line bg-danger-soft text-danger-ink"><AlertDescription>{error}</AlertDescription></Alert> : null}
 
             <fieldset>
-              <legend className="mb-3 font-bold text-[#0a2540]">Service</legend>
-              <div className="divide-y divide-[#e6ebf1] border-y border-[#e6ebf1]">
+              <legend className="mb-3 font-bold text-ink">Service</legend>
+              <div className="divide-y divide-line-soft border-y border-line-soft">
                 {packages.map((pkg) => {
                   const selected = selectedPackageId === pkg.id;
                   const current = pkg.id === packageId;
                   return (
                     <button type="button" key={pkg.id} aria-pressed={selected} onClick={() => handlePackageChange(pkg.id)} className={cn("grid w-full grid-cols-[1fr_auto] items-center gap-5 px-1 py-4 text-left", selected ? "" : "opacity-70 hover:opacity-100")}>
-                      <span className="flex items-center gap-2 font-bold text-[#0a2540]">
-                        <span className={cn("size-2 rounded-full", selected ? "bg-[#635bff]" : "bg-[#dbe3ef]")} />
+                      <span className="flex items-center gap-2 font-bold text-ink">
+                        <span className={cn("size-2 rounded-full", selected ? "bg-brand" : "bg-line")} />
                         {pkg.name}
-                        {current ? <span className="text-xs font-semibold text-[#8898aa]">(current)</span> : null}
+                        {current ? <span className="text-xs font-semibold text-ink-subtle">(current)</span> : null}
                       </span>
-                      <span className="text-right text-xs text-[#8898aa]">
+                      <span className="text-right text-xs text-ink-subtle">
                         {/* The current service keeps the price it was booked at. */}
-                        <span className="block text-sm font-bold text-[#0a2540]">{formatMoney(current ? priceCents : pkg.priceCents)}</span>
+                        <span className="block text-sm font-bold text-ink">{formatMoney(current ? priceCents : pkg.priceCents)}</span>
                         {pkg.durationMinutes} min
                       </span>
                     </button>
@@ -276,8 +276,8 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
             </fieldset>
 
             <fieldset aria-busy={loadingSlots}>
-              <legend className="mb-1 font-bold text-[#0a2540]">New arrival time</legend>
-              <p className="mb-4 text-xs text-[#8898aa]">{loadingSlots ? "Checking available routes…" : `All times KST · currently ${formatSeoulDateTime(startsAt)}`}</p>
+              <legend className="mb-1 font-bold text-ink">New arrival time</legend>
+              <p className="mb-4 text-xs text-ink-subtle">{loadingSlots ? "Checking available routes…" : `All times KST · currently ${formatSeoulDateTime(startsAt)}`}</p>
               <SlotPicker
                 slots={slots}
                 selectedStartsAt={selectedStartsAt}
@@ -290,14 +290,14 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
             <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
               {petNameField}
               <div className="sm:text-right">
-                <p className="text-xs text-[#8898aa]">New total</p>
-                <p className="text-2xl font-bold tracking-[-0.04em] text-[#0a2540]">{formatMoney(newPriceCents)}</p>
+                <p className="text-xs text-ink-subtle">New total</p>
+                <p className="text-2xl font-bold tracking-[-0.04em] text-ink">{formatMoney(newPriceCents)}</p>
               </div>
             </div>
 
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button type="button" variant="ghost" className="h-11 sm:h-9" onClick={closePanel} disabled={submitting}>Keep current visit</Button>
-              <Button type="button" onClick={submitReschedule} disabled={submitting || loadingSlots || !selectedStartsAt || (!timeChanged && !packageChanged)} className="h-11 bg-[#635bff] font-bold !text-white hover:bg-[#635bff]/90 sm:h-9">
+              <Button type="button" onClick={submitReschedule} disabled={submitting || loadingSlots || !selectedStartsAt || (!timeChanged && !packageChanged)} className="h-11 bg-brand font-bold !text-white hover:bg-brand/90 sm:h-9">
                 {submitting ? "Saving…" : "Confirm change"}
               </Button>
             </div>
@@ -305,10 +305,10 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
         ) : null}
 
         {panel === "cancel" ? (
-          <div className="space-y-5 border-t border-[#e6ebf1] px-5 py-6 sm:px-7">
-            {error ? <Alert className="border-[#f3aaa0] bg-[#fff3f0] text-[#8f3d30]"><AlertDescription>{error}</AlertDescription></Alert> : null}
+          <div className="space-y-5 border-t border-line-soft px-5 py-6 sm:px-7">
+            {error ? <Alert className="border-danger-line bg-danger-soft text-danger-ink"><AlertDescription>{error}</AlertDescription></Alert> : null}
             <div>
-              <p className="font-bold text-[#0a2540]">Cancel your {formatSeoulDateTime(startsAt)} visit?</p>
+              <p className="font-bold text-ink">Cancel your {formatSeoulDateTime(startsAt)} visit?</p>
               <p className="mt-1">This can’t be undone. Your time slot will be released to other customers right away.</p>
             </div>
             {petNameField}

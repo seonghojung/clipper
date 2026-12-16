@@ -41,7 +41,7 @@ const BREEDS = [
   "Mixed Breed",
 ];
 
-const legendClassName = "text-lg font-bold tracking-[-0.025em] text-[#0a2540]";
+const legendClassName = "text-lg font-bold tracking-[-0.025em] text-ink";
 
 export function BookingFlow({
   sectionId = "book",
@@ -163,39 +163,39 @@ export function BookingFlow({
     <section id={sectionId} className="clipper-booking clipper-booking--prism scroll-mt-5">
       <div className="mx-auto max-w-7xl px-5 pb-24 sm:px-8 lg:px-12">
         <div className="mb-8 max-w-3xl pt-2 sm:mb-10">
-          <p className="text-sm font-bold text-[#635bff]">Book a Clipper visit</p>
-          <h2 className="mt-3 text-[clamp(2.4rem,calc(1.5rem+4.5vw),5.25rem)] font-bold leading-[0.95] tracking-[-0.06em] text-[#0a2540]">
+          <p className="text-sm font-bold text-brand-ink">Book a Clipper visit</p>
+          <h2 className="mt-3 text-[clamp(2.4rem,calc(1.5rem+4.5vw),5.25rem)] font-bold leading-[0.95] tracking-[-0.06em] text-ink">
             Everything your pet needs. One calm visit.
           </h2>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-[#53627a]">Choose the pet, service, location, and time. We’ll match the route with a trusted Seoul groomer.</p>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-ink-muted">Choose the pet, service, location, and time. We’ll match the route with a trusted Seoul groomer.</p>
         </div>
 
         {/* overflow-clip, not hidden: hidden makes this a scroll container, which breaks the sticky summary and bar. */}
-        <div className="overflow-clip rounded-2xl border border-[#dbe3ef] bg-white shadow-[0_32px_90px_rgb(38_46_77/12%)]">
+        <div className="overflow-clip rounded-2xl border border-line bg-surface shadow-[0_32px_90px_rgb(38_46_77/12%)]">
           <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div className="space-y-9 p-5 sm:space-y-10 sm:p-8 lg:p-10">
-              {formError ? <Alert className="border-[#f3aaa0] bg-[#fff3f0] text-[#8f3d30]"><AlertDescription>{formError}</AlertDescription></Alert> : null}
+              {formError ? <Alert className="border-danger-line bg-danger-soft text-danger-ink"><AlertDescription>{formError}</AlertDescription></Alert> : null}
 
               <fieldset>
                 <legend className={cn(legendClassName, "mb-4")}>1. Who are we grooming?</legend>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="text-xs font-bold text-[#53627a]">Pet name<Input aria-label="Pet name" value={petName} onChange={(event) => setPetName(event.target.value)} placeholder="e.g. Luna" className="mt-2 h-12 rounded-md border-[#dbe3ef] bg-white px-4 text-base font-normal text-[#0a2540] focus-visible:ring-[#635bff]" /></label>
-                  <label className="text-xs font-bold text-[#53627a]">Breed<select aria-label="Breed" value={petBreed} onChange={(event) => setPetBreed(event.target.value)} className="mt-2 h-12 w-full rounded-md border border-[#dbe3ef] bg-white px-4 text-base font-normal text-[#0a2540] outline-none focus:border-[#635bff]"><option value="">Choose a breed</option>{BREEDS.map((breed) => <option key={breed}>{breed}</option>)}</select></label>
+                  <label className="text-xs font-bold text-ink-muted">Pet name<Input aria-label="Pet name" value={petName} onChange={(event) => setPetName(event.target.value)} placeholder="e.g. Luna" className="mt-2 h-12 rounded-md border-line bg-surface px-4 text-base font-normal text-ink focus-visible:ring-brand" /></label>
+                  <label className="text-xs font-bold text-ink-muted">Breed<select aria-label="Breed" value={petBreed} onChange={(event) => setPetBreed(event.target.value)} className="mt-2 h-12 w-full rounded-md border border-line bg-surface px-4 text-base font-normal text-ink outline-none focus:border-brand"><option value="">Choose a breed</option>{BREEDS.map((breed) => <option key={breed}>{breed}</option>)}</select></label>
                 </div>
               </fieldset>
 
               <fieldset>
                 <legend className={cn(legendClassName, "mb-4")}>2. Choose a service</legend>
-                <div className="divide-y divide-[#e6ebf1] border-y border-[#e6ebf1]">
+                <div className="divide-y divide-line-soft border-y border-line-soft">
                   {packages.map((pkg) => {
                     const selected = selectedPackageId === pkg.id;
                     return (
                       <button type="button" key={pkg.id} aria-pressed={selected} onClick={() => handlePackageChange(pkg.id)} className={cn("grid w-full grid-cols-[1fr_auto] items-center gap-4 px-1 py-4 text-left sm:gap-5 sm:py-5", selected ? "" : "opacity-70 hover:opacity-100")}>
                         <span>
-                          <span className="flex items-center gap-2 font-bold text-[#0a2540]"><span className={cn("size-2 rounded-full", selected ? "bg-[#635bff]" : "bg-[#dbe3ef]")} />{pkg.name}</span>
-                          <span className="mt-1 block pl-4 text-xs leading-5 text-[#8898aa]">{pkg.description}</span>
+                          <span className="flex items-center gap-2 font-bold text-ink"><span className={cn("size-2 rounded-full", selected ? "bg-brand" : "bg-line")} />{pkg.name}</span>
+                          <span className="mt-1 block pl-4 text-xs leading-5 text-ink-subtle">{pkg.description}</span>
                         </span>
-                        <span className="text-right"><span className="block font-bold text-[#0a2540]">{formatMoney(pkg.priceCents)}</span><span className="text-xs text-[#8898aa]">{pkg.durationMinutes} min</span></span>
+                        <span className="text-right"><span className="block font-bold text-ink">{formatMoney(pkg.priceCents)}</span><span className="text-xs text-ink-subtle">{pkg.durationMinutes} min</span></span>
                       </button>
                     );
                   })}
@@ -205,15 +205,15 @@ export function BookingFlow({
               <fieldset>
                 <legend className={cn(legendClassName, "mb-4")}>3. Where should we arrive?</legend>
                 <div className="grid gap-3 sm:grid-cols-[1.25fr_0.75fr]">
-                  <Input aria-label="Street address" value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Street address" className="h-12 rounded-md border-[#dbe3ef] bg-white px-4 focus-visible:ring-[#705cf6]" />
-                  <select aria-label="Neighborhood" value={selectedNeighborhood} onChange={(event) => handleNeighborhoodChange(event.target.value)} className="h-12 rounded-md border border-[#dbe3ef] bg-white px-4 text-base outline-none sm:text-sm"><option value="">Neighborhood</option>{neighborhoods.map((neighborhood) => <option key={neighborhood} value={neighborhood}>{neighborhood}</option>)}</select>
+                  <Input aria-label="Street address" value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Street address" className="h-12 rounded-md border-line bg-surface px-4 focus-visible:ring-brand" />
+                  <select aria-label="Neighborhood" value={selectedNeighborhood} onChange={(event) => handleNeighborhoodChange(event.target.value)} className="h-12 rounded-md border border-line bg-surface px-4 text-base outline-none sm:text-sm"><option value="">Neighborhood</option>{neighborhoods.map((neighborhood) => <option key={neighborhood} value={neighborhood}>{neighborhood}</option>)}</select>
                 </div>
-                <Input aria-label="Apartment, floor, or gate code" value={apartment} onChange={(event) => setApartment(event.target.value)} maxLength={MAX_APARTMENT_LENGTH} placeholder="Apartment, floor, or gate code (optional)" className="mt-3 h-11 rounded-md border-[#dbe3ef] bg-white px-4" />
+                <Input aria-label="Apartment, floor, or gate code" value={apartment} onChange={(event) => setApartment(event.target.value)} maxLength={MAX_APARTMENT_LENGTH} placeholder="Apartment, floor, or gate code (optional)" className="mt-3 h-11 rounded-md border-line bg-surface px-4" />
               </fieldset>
 
               <fieldset aria-busy={isLoadingSlots}>
                 <legend className={cn(legendClassName, "mb-1")}>4. Pick an arrival time</legend>
-                <p className="mb-4 text-xs text-[#8898aa]">{isLoadingSlots ? "Checking available routes…" : "All times KST · matched against live groomer routes"}</p>
+                <p className="mb-4 text-xs text-ink-subtle">{isLoadingSlots ? "Checking available routes…" : "All times KST · matched against live groomer routes"}</p>
                 <SlotPicker
                   slots={slots}
                   selectedStartsAt={selectedStartsAt}
@@ -224,32 +224,32 @@ export function BookingFlow({
               </fieldset>
             </div>
 
-            <aside className="border-t border-[#e6ebf1] bg-[#f7f9fc] p-5 sm:p-7 lg:border-l lg:border-t-0">
+            <aside className="border-t border-line-soft bg-canvas p-5 sm:p-7 lg:border-l lg:border-t-0">
               <div className="lg:sticky lg:top-6">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#8898aa]">Visit summary</p>
-                <p className="mt-5 text-2xl font-bold tracking-[-0.04em] text-[#0a2540]">{petName || "Your pet"}</p>
-                <p className="mt-1 text-sm text-[#53627a]">{selectedPackage?.name ?? "Choose a service"}</p>
-                <dl className="mt-7 space-y-4 border-y border-[#dbe3ef] py-5 text-sm">
-                  <div className="flex justify-between gap-3"><dt className="text-[#8898aa]">Arrival</dt><dd className="text-right font-semibold text-[#0a2540]">{formatSeoulDateTime(selectedStartsAt, "Not selected")}</dd></div>
-                  <div className="flex justify-between"><dt className="text-[#8898aa]">Duration</dt><dd className="font-semibold text-[#0a2540]">{durationMinutes} min</dd></div>
-                  <div className="flex justify-between"><dt className="text-[#8898aa]">Neighborhood</dt><dd className="font-semibold text-[#0a2540]">{selectedNeighborhood || "Not selected"}</dd></div>
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink-subtle">Visit summary</p>
+                <p className="mt-5 text-2xl font-bold tracking-[-0.04em] text-ink">{petName || "Your pet"}</p>
+                <p className="mt-1 text-sm text-ink-muted">{selectedPackage?.name ?? "Choose a service"}</p>
+                <dl className="mt-7 space-y-4 border-y border-line py-5 text-sm">
+                  <div className="flex justify-between gap-3"><dt className="text-ink-subtle">Arrival</dt><dd className="text-right font-semibold text-ink">{formatSeoulDateTime(selectedStartsAt, "Not selected")}</dd></div>
+                  <div className="flex justify-between"><dt className="text-ink-subtle">Duration</dt><dd className="font-semibold text-ink">{durationMinutes} min</dd></div>
+                  <div className="flex justify-between"><dt className="text-ink-subtle">Neighborhood</dt><dd className="font-semibold text-ink">{selectedNeighborhood || "Not selected"}</dd></div>
                 </dl>
-                <div className="my-6 flex items-end justify-between"><span className="text-sm font-semibold text-[#53627a]">Total</span><span className="text-3xl font-bold tracking-[-0.05em] text-[#0a2540]">{formatMoney(totalPrice)}</span></div>
-                <Button type="button" onClick={validateAndSubmit} disabled={submitting || isLoadingSlots || !selectedStartsAt} className="hidden h-12 w-full rounded-md bg-[#635bff] text-sm font-bold !text-white shadow-none hover:bg-[#635bff]/90 lg:inline-flex">{submitting ? "Saving your spot…" : "Confirm visit →"}</Button>
-                <p className="text-center lg:mt-3 text-[0.68rem] leading-5 text-[#8898aa]">No charge until your groomer is confirmed.</p>
+                <div className="my-6 flex items-end justify-between"><span className="text-sm font-semibold text-ink-muted">Total</span><span className="text-3xl font-bold tracking-[-0.05em] text-ink">{formatMoney(totalPrice)}</span></div>
+                <Button type="button" onClick={validateAndSubmit} disabled={submitting || isLoadingSlots || !selectedStartsAt} className="hidden h-12 w-full rounded-md bg-brand text-sm font-bold !text-white shadow-none hover:bg-brand/90 lg:inline-flex">{submitting ? "Saving your spot…" : "Confirm visit →"}</Button>
+                <p className="text-center lg:mt-3 text-[0.68rem] leading-5 text-ink-subtle">No charge until your groomer is confirmed.</p>
               </div>
             </aside>
           </div>
 
           {/* Phones and tablets: keep the total and confirm button in reach while scrolling the form. */}
-          <div className="sticky bottom-0 z-10 border-t border-[#e6ebf1] bg-white/95 px-5 py-3 backdrop-blur sm:px-8 lg:hidden">
-            {formError ? <p role="alert" className="mb-2 text-xs font-semibold text-[#8f3d30]">{formError}</p> : null}
+          <div className="sticky bottom-0 z-10 border-t border-line-soft bg-surface/95 px-5 py-3 backdrop-blur sm:px-8 lg:hidden">
+            {formError ? <p role="alert" className="mb-2 text-xs font-semibold text-danger-ink">{formError}</p> : null}
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
-                <p className="truncate text-xs text-[#53627a]">{formatSeoulDateTime(selectedStartsAt, "Pick an arrival time")}</p>
-                <p className="text-xl font-bold tracking-[-0.04em] text-[#0a2540]">{formatMoney(totalPrice)}</p>
+                <p className="truncate text-xs text-ink-muted">{formatSeoulDateTime(selectedStartsAt, "Pick an arrival time")}</p>
+                <p className="text-xl font-bold tracking-[-0.04em] text-ink">{formatMoney(totalPrice)}</p>
               </div>
-              <Button type="button" onClick={validateAndSubmit} disabled={submitting || isLoadingSlots || !selectedStartsAt} className="h-12 shrink-0 rounded-md bg-[#635bff] px-5 text-sm font-bold !text-white shadow-none hover:bg-[#635bff]/90">{submitting ? "Saving…" : "Confirm visit →"}</Button>
+              <Button type="button" onClick={validateAndSubmit} disabled={submitting || isLoadingSlots || !selectedStartsAt} className="h-12 shrink-0 rounded-md bg-brand px-5 text-sm font-bold !text-white shadow-none hover:bg-brand/90">{submitting ? "Saving…" : "Confirm visit →"}</Button>
             </div>
           </div>
         </div>

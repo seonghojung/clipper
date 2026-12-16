@@ -58,10 +58,10 @@ export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, empty
             const active = group.dateKey === visibleDay;
             const [weekday, monthDay] = group.dateLabel.split(", ");
             return (
-              <button type="button" role="tab" key={group.dateKey} aria-selected={active} disabled={isLoading} onClick={() => setActiveDay(group.dateKey)} className={cn("relative flex min-w-[4.25rem] shrink-0 flex-col items-center rounded-lg border px-3 py-2 text-xs font-bold", active ? "border-[#0a2540] bg-[#0a2540] text-white" : "border-[#dbe3ef] bg-white text-[#425466]")}>
-                <span className={active ? "text-[#adbdcc]" : "text-[#8898aa]"}>{weekday}</span>
+              <button type="button" role="tab" key={group.dateKey} aria-selected={active} disabled={isLoading} onClick={() => setActiveDay(group.dateKey)} className={cn("relative flex min-w-[4.25rem] shrink-0 flex-col items-center rounded-lg border px-3 py-2 text-xs font-bold", active ? "border-navy bg-navy text-white" : "border-line bg-surface text-ink-body")}>
+                <span className={active ? "text-[#adbdcc]" : "text-ink-subtle"}>{weekday}</span>
                 <span className="mt-0.5 text-sm">{monthDay}</span>
-                {group.dateKey === selectedDay ? <span aria-label="has your selected time" className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-[#635bff]" /> : null}
+                {group.dateKey === selectedDay ? <span aria-label="has your selected time" className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-brand" /> : null}
               </button>
             );
           })}
@@ -71,18 +71,18 @@ export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, empty
       <div className="grid gap-5 sm:grid-cols-2">
         {slotGroups.map((group) => (
           <div key={group.dateKey} className={cn(group.dateKey !== visibleDay && "hidden sm:block")}>
-            <p className={cn("mb-2 text-sm font-bold text-[#0a2540]", slotGroups.length > 1 && "sr-only sm:not-sr-only")}>{group.dateLabel}</p>
+            <p className={cn("mb-2 text-sm font-bold text-ink", slotGroups.length > 1 && "sr-only sm:not-sr-only")}>{group.dateLabel}</p>
             <div className="grid grid-cols-2 gap-2 min-[360px]:grid-cols-3 sm:grid-cols-2">
               {group.slots.map((slot) => {
                 const selected = selectedStartsAt === slot.startsAt;
                 return (
-                  <button type="button" key={slot.startsAt} aria-pressed={selected} disabled={isLoading} onClick={() => onSelect(slot.startsAt)} className={cn("rounded-md border px-2 py-3 text-sm font-bold sm:px-3", selected ? "border-[#635bff] bg-[#635bff] text-white" : "border-[#dbe3ef] bg-white text-[#425466]")}>{slot.timeLabel}</button>
+                  <button type="button" key={slot.startsAt} aria-pressed={selected} disabled={isLoading} onClick={() => onSelect(slot.startsAt)} className={cn("rounded-md border px-2 py-3 text-sm font-bold sm:px-3", selected ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink-body")}>{slot.timeLabel}</button>
                 );
               })}
             </div>
           </div>
         ))}
-        {!isLoading && slotGroups.length === 0 ? <p className="text-sm text-[#53627a]">{emptyMessage}</p> : null}
+        {!isLoading && slotGroups.length === 0 ? <p className="text-sm text-ink-muted">{emptyMessage}</p> : null}
       </div>
     </div>
   );
