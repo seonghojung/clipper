@@ -87,7 +87,8 @@
   --ink: #0a2540;
   --ink-body: #425466;
   --ink-muted: #53627a;
-  --ink-subtle: #8898aa;
+  /* ≥4.5:1 (WCAG AA) on surface 5.1, canvas 4.9 and brand-soft 4.6. */
+  --ink-subtle: #5f6f85;
   --line: #dbe3ef;
   --line-soft: #e6ebf1;
   --navy: #0a2540;
