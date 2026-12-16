@@ -3,7 +3,7 @@
 import { ArrowUpRight, CalendarClock, Phone, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 // Direct imports: the @/components/ui barrel would pull Radix Select/RadioGroup
 // and react-day-picker into this client bundle.
@@ -248,7 +248,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
         </div>
 
         {panel === "reschedule" ? (
-          <div className="space-y-7 border-t border-line-soft px-5 py-6 sm:px-7">
+          <form onSubmit={(event: FormEvent<HTMLFormElement>) => { event.preventDefault(); if (!submitting) void submitReschedule(); }} noValidate className="space-y-7 border-t border-line-soft px-5 py-6 sm:px-7">
             {error ? <Alert className="border-danger-line bg-danger-soft text-danger-ink"><AlertDescription>{error}</AlertDescription></Alert> : null}
 
             <fieldset>
@@ -297,15 +297,15 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
 
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button type="button" variant="ghost" className="h-11 sm:h-9" onClick={closePanel} disabled={submitting}>Keep current visit</Button>
-              <Button type="button" onClick={submitReschedule} disabled={submitting || loadingSlots || !selectedStartsAt || (!timeChanged && !packageChanged)} className="h-11 bg-brand font-bold !text-white hover:bg-brand/90 sm:h-9">
+              <Button type="submit" disabled={submitting || loadingSlots || !selectedStartsAt || (!timeChanged && !packageChanged)} className="h-11 bg-brand font-bold !text-white hover:bg-brand/90 sm:h-9">
                 {submitting ? "Saving…" : "Confirm change"}
               </Button>
             </div>
-          </div>
+          </form>
         ) : null}
 
         {panel === "cancel" ? (
-          <div className="space-y-5 border-t border-line-soft px-5 py-6 sm:px-7">
+          <form onSubmit={(event: FormEvent<HTMLFormElement>) => { event.preventDefault(); if (!submitting) void submitCancel(); }} noValidate className="space-y-5 border-t border-line-soft px-5 py-6 sm:px-7">
             {error ? <Alert className="border-danger-line bg-danger-soft text-danger-ink"><AlertDescription>{error}</AlertDescription></Alert> : null}
             <div>
               <p className="font-bold text-ink">Cancel your {formatSeoulDateTime(startsAt)} visit?</p>
@@ -314,11 +314,11 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
             {petNameField}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button type="button" variant="ghost" className="h-11 sm:h-9" onClick={closePanel} disabled={submitting}>Keep visit</Button>
-              <Button type="button" onClick={submitCancel} disabled={submitting} className="h-11 bg-[#9f3f38] font-bold !text-white hover:bg-[#9f3f38]/90 sm:h-9">
+              <Button type="submit" disabled={submitting} className="h-11 bg-[#9f3f38] font-bold !text-white hover:bg-[#9f3f38]/90 sm:h-9">
                 {submitting ? "Cancelling…" : "Yes, cancel visit"}
               </Button>
             </div>
-          </div>
+          </form>
         ) : null}
       </section>
     </div>
