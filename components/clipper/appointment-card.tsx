@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 
+import { PAYMENT_NOTE } from "@/lib/clipper/constants";
 import { formatMoney, formatSeoulLongDate, formatSeoulTime } from "@/lib/clipper/time";
 import type { AppointmentDetails } from "@/lib/clipper/types";
 
@@ -137,6 +138,7 @@ export function AppointmentCard({ appointment }: AppointmentCardProps) {
         <div className="border-t border-line-soft px-5 py-5 sm:border-l sm:border-t-0 sm:px-8 sm:text-right">
           <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-ink-subtle">Total</p>
           <p className="text-3xl font-bold tracking-[-0.04em] text-ink">{formatMoney(details.priceCents, "Price to be confirmed")}</p>
+          <p className="mt-1 text-xs text-ink-muted">{PAYMENT_NOTE}</p>
         </div>
       </div>
 

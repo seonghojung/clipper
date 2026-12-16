@@ -8,7 +8,7 @@ import { startTransition, useRef, useState, useTransition } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MAX_APARTMENT_LENGTH } from "@/lib/clipper/constants";
+import { MAX_APARTMENT_LENGTH, PAYMENT_NOTE } from "@/lib/clipper/constants";
 import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
@@ -236,7 +236,7 @@ export function BookingFlow({
                 </dl>
                 <div className="my-6 flex items-end justify-between"><span className="text-sm font-semibold text-ink-muted">Total</span><span className="text-3xl font-bold tracking-[-0.05em] text-ink">{formatMoney(totalPrice)}</span></div>
                 <Button type="button" onClick={validateAndSubmit} disabled={submitting || isLoadingSlots || !selectedStartsAt} className="hidden h-12 w-full rounded-md bg-brand text-sm font-bold !text-white shadow-none hover:bg-brand/90 lg:inline-flex">{submitting ? "Saving your spot…" : "Confirm visit →"}</Button>
-                <p className="text-center lg:mt-3 text-[0.68rem] leading-5 text-ink-subtle">No charge until your groomer is confirmed.</p>
+                <p className="text-center lg:mt-3 text-[0.68rem] leading-5 text-ink-subtle">We assign your groomer as soon as you book. {PAYMENT_NOTE}</p>
               </div>
             </aside>
           </div>
