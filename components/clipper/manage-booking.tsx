@@ -114,7 +114,8 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
     void loadSlots(nextPackageId);
   }
 
-  async function submitReschedule() {
+  async function submitReschedule(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     if (!petName.trim()) {
       setError("Enter your pet’s name to confirm it’s your booking.");
       return;
@@ -152,7 +153,8 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
     }
   }
 
-  async function submitCancel() {
+  async function submitCancel(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     if (!petName.trim()) {
       setError("Enter your pet’s name to confirm it’s your booking.");
       return;
@@ -248,7 +250,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
         </div>
 
         {panel === "reschedule" ? (
-          <form onSubmit={(event: FormEvent<HTMLFormElement>) => { event.preventDefault(); if (!submitting) void submitReschedule(); }} noValidate className="space-y-7 border-t border-line-soft px-5 py-6 sm:px-7">
+          <form onSubmit={submitReschedule} noValidate className="space-y-7 border-t border-line-soft px-5 py-6 sm:px-7">
             {error ? <Alert className="border-danger-line bg-danger-soft text-danger-ink"><AlertDescription>{error}</AlertDescription></Alert> : null}
 
             <fieldset>
@@ -305,7 +307,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
         ) : null}
 
         {panel === "cancel" ? (
-          <form onSubmit={(event: FormEvent<HTMLFormElement>) => { event.preventDefault(); if (!submitting) void submitCancel(); }} noValidate className="space-y-5 border-t border-line-soft px-5 py-6 sm:px-7">
+          <form onSubmit={submitCancel} noValidate className="space-y-5 border-t border-line-soft px-5 py-6 sm:px-7">
             {error ? <Alert className="border-danger-line bg-danger-soft text-danger-ink"><AlertDescription>{error}</AlertDescription></Alert> : null}
             <div>
               <p className="font-bold text-ink">Cancel your {formatSeoulDateTime(startsAt)} visit?</p>

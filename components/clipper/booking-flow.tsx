@@ -118,13 +118,11 @@ export function BookingFlow({
     loadSlots(neighborhood, selectedPackageId);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (submitting) return;
-    void validateAndSubmit();
-  }
+  // The submit buttons are disabled while saving, which also blocks Enter-to-submit.
+  const canSubmit = !submitting && !isLoadingSlots && Boolean(selectedStartsAt);
 
-  async function validateAndSubmit() {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     if (!petName.trim() || !petBreed || !selectedPackageId || !selectedNeighborhood || !address.trim() || !selectedStartsAt) {
       setFormError("Please complete each step before booking your Clipper visit.");
       return;
@@ -242,7 +240,7 @@ export function BookingFlow({
                   <div className="flex justify-between"><dt className="text-ink-subtle">Neighborhood</dt><dd className="font-semibold text-ink">{selectedNeighborhood || "Not selected"}</dd></div>
                 </dl>
                 <div className="my-6 flex items-end justify-between"><span className="text-sm font-semibold text-ink-muted">Total</span><span className="text-3xl font-bold tracking-[-0.05em] text-ink">{formatMoney(totalPrice)}</span></div>
-                <Button type="submit" disabled={submitting || isLoadingSlots || !selectedStartsAt} className="hidden h-12 w-full rounded-md bg-brand text-sm font-bold !text-white shadow-none hover:bg-brand/90 lg:inline-flex">{submitting ? "Saving your spot…" : "Confirm visit →"}</Button>
+                <Button type="submit" disabled={!canSubmit} className="hidden h-12 w-full rounded-md bg-brand text-sm font-bold !text-white shadow-none hover:bg-brand/90 lg:inline-flex">{submitting ? "Saving your spot…" : "Confirm visit →"}</Button>
                 <p className="text-center lg:mt-3 text-[0.68rem] leading-5 text-ink-subtle">No charge until your groomer is confirmed.</p>
               </div>
             </aside>
@@ -256,7 +254,7 @@ export function BookingFlow({
                 <p className="truncate text-xs text-ink-muted">{formatSeoulDateTime(selectedStartsAt, "Pick an arrival time")}</p>
                 <p className="text-xl font-bold tracking-[-0.04em] text-ink">{formatMoney(totalPrice)}</p>
               </div>
-              <Button type="submit" disabled={submitting || isLoadingSlots || !selectedStartsAt} className="h-12 shrink-0 rounded-md bg-brand px-5 text-sm font-bold !text-white shadow-none hover:bg-brand/90">{submitting ? "Saving…" : "Confirm visit →"}</Button>
+              <Button type="submit" disabled={!canSubmit} className="h-12 shrink-0 rounded-md bg-brand px-5 text-sm font-bold !text-white shadow-none hover:bg-brand/90">{submitting ? "Saving…" : "Confirm visit →"}</Button>
             </div>
           </div>
         </form>
