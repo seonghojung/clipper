@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 
-import { formatMoney, formatSeoulLongDate, formatSeoulTime } from "@/lib/clipper/time";
+import { formatDuration, formatMoney, formatSeoulLongDate, formatSeoulTimeRange } from "@/lib/clipper/time";
 import type { AppointmentDetails } from "@/lib/clipper/types";
 
 type AppointmentCardProps = {
@@ -71,8 +71,7 @@ export function AppointmentCard({ appointment }: AppointmentCardProps) {
     className: "border-info-line bg-brand-soft text-info-ink",
   };
   const appointmentDate = formatSeoulLongDate(details.startsAt, "Date to be confirmed");
-  const startTime = formatSeoulTime(details.startsAt, "Time to be confirmed");
-  const endTime = formatSeoulTime(details.endsAt, "Time to be confirmed");
+  const timeRange = formatSeoulTimeRange(details.startsAt, details.endsAt, "Time to be confirmed");
   const address = details.address ?? "Address to be confirmed";
   const neighborhood = details.neighborhood ? `, ${details.neighborhood}` : "";
   const petName = details.pet?.name ?? "Your pet";
@@ -98,14 +97,14 @@ export function AppointmentCard({ appointment }: AppointmentCardProps) {
         <div className="space-y-5 px-5 py-6 sm:px-8 sm:py-7">
           <DetailRow icon={<CalendarDays aria-hidden="true" />} label="When">
             <strong className="block font-semibold text-ink">{appointmentDate}</strong>
-            <span>{startTime} – {endTime}</span>
+            <span>{timeRange}</span>
           </DetailRow>
           <DetailRow icon={<MapPin aria-hidden="true" />} label="Where">
             <strong className="block font-semibold text-ink">At your home</strong>
             <span>{address}{neighborhood}</span>
           </DetailRow>
           <DetailRow icon={<Clock3 aria-hidden="true" />} label="Visit length">
-            <strong className="block font-semibold text-ink">{service?.durationMinutes ?? "—"} minutes</strong>
+            <strong className="block font-semibold text-ink">{formatDuration(service?.durationMinutes, "—")}</strong>
             <span>Our groomer brings everything</span>
           </DetailRow>
         </div>

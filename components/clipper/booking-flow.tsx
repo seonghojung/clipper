@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MAX_APARTMENT_LENGTH } from "@/lib/clipper/constants";
-import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
+import { formatDuration, formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
 
@@ -195,7 +195,7 @@ export function BookingFlow({
                           <span className="flex items-center gap-2 font-bold text-ink"><span className={cn("size-2 rounded-full", selected ? "bg-brand" : "bg-line")} />{pkg.name}</span>
                           <span className="mt-1 block pl-4 text-xs leading-5 text-ink-subtle">{pkg.description}</span>
                         </span>
-                        <span className="text-right"><span className="block font-bold text-ink">{formatMoney(pkg.priceCents)}</span><span className="text-xs text-ink-subtle">{pkg.durationMinutes} min</span></span>
+                        <span className="text-right"><span className="block font-bold text-ink">{formatMoney(pkg.priceCents)}</span><span className="text-xs text-ink-subtle">{formatDuration(pkg.durationMinutes)}</span></span>
                       </button>
                     );
                   })}
@@ -231,7 +231,7 @@ export function BookingFlow({
                 <p className="mt-1 text-sm text-ink-muted">{selectedPackage?.name ?? "Choose a service"}</p>
                 <dl className="mt-7 space-y-4 border-y border-line py-5 text-sm">
                   <div className="flex justify-between gap-3"><dt className="text-ink-subtle">Arrival</dt><dd className="text-right font-semibold text-ink">{formatSeoulDateTime(selectedStartsAt, "Not selected")}</dd></div>
-                  <div className="flex justify-between"><dt className="text-ink-subtle">Duration</dt><dd className="font-semibold text-ink">{durationMinutes} min</dd></div>
+                  <div className="flex justify-between"><dt className="text-ink-subtle">Duration</dt><dd className="font-semibold text-ink">{formatDuration(durationMinutes)}</dd></div>
                   <div className="flex justify-between"><dt className="text-ink-subtle">Neighborhood</dt><dd className="font-semibold text-ink">{selectedNeighborhood || "Not selected"}</dd></div>
                 </dl>
                 <div className="my-6 flex items-end justify-between"><span className="text-sm font-semibold text-ink-muted">Total</span><span className="text-3xl font-bold tracking-[-0.05em] text-ink">{formatMoney(totalPrice)}</span></div>
