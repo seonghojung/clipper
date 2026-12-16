@@ -53,7 +53,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
   const [slots, setSlots] = useState<AvailableSlot[]>([]);
   const [selectedStartsAt, setSelectedStartsAt] = useState(startsAt);
   const [loadingSlots, setLoadingSlots] = useState(false);
-  const [slotsError, setSlotsError] = useState("");
+  const [slotsFailed, setSlotsFailed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -69,7 +69,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
     const controller = new AbortController();
     slotsRequest.current = controller;
     setLoadingSlots(true);
-    setSlotsError("");
+    setSlotsFailed(false);
 
     try {
       const query = new URLSearchParams({ neighborhood, packageId: forPackageId, reference });
@@ -84,7 +84,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
       if (controller.signal.aborted) return;
       setSlots([]);
       setSelectedStartsAt("");
-      setSlotsError("We couldn’t check available times.");
+      setSlotsFailed(true);
     } finally {
       if (!controller.signal.aborted) setLoadingSlots(false);
     }
@@ -283,7 +283,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
                 selectedStartsAt={selectedStartsAt}
                 onSelect={(next) => { setSelectedStartsAt(next); setError(""); }}
                 isLoading={loadingSlots}
-                error={slotsError}
+                failed={slotsFailed}
                 onRetry={() => void loadSlots(selectedPackageId)}
                 emptyMessage={`No routes are open for this service in the next week. Try another service, or call us at ${PHONE_DISPLAY}.`}
               />

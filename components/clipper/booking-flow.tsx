@@ -20,12 +20,9 @@ export type BookingFlowData = {
   neighborhoods: string[];
   initialPackageId: string;
   initialNeighborhood: string;
-  initialSlots: AvailableSlot[];
-  /** The server couldn't load `initialSlots`, so the empty list means "unknown", not "fully booked". */
-  initialSlotsError?: boolean;
+  /** null when the server couldn't load them: "unknown", not "fully booked". */
+  initialSlots: AvailableSlot[] | null;
 };
-
-const SLOTS_ERROR = "We couldn’t check available times.";
 
 const BREEDS = [
   "Golden Retriever",
@@ -54,7 +51,6 @@ export function BookingFlow({
   initialPackageId,
   initialNeighborhood,
   initialSlots,
-  initialSlotsError = false,
 }: BookingFlowData & { sectionId?: string }) {
   const router = useRouter();
   const [petName, setPetName] = useState("Luna");
@@ -63,9 +59,9 @@ export function BookingFlow({
   const [selectedNeighborhood, setSelectedNeighborhood] = useState(initialNeighborhood);
   const [address, setAddress] = useState("42 Itaewon-ro 27ga-gil");
   const [apartment, setApartment] = useState("");
-  const [slots, setSlots] = useState(initialSlots);
-  const [selectedStartsAt, setSelectedStartsAt] = useState(initialSlots[0]?.startsAt ?? "");
-  const [slotsError, setSlotsError] = useState(initialSlotsError ? SLOTS_ERROR : "");
+  const [slots, setSlots] = useState(initialSlots ?? []);
+  const [selectedStartsAt, setSelectedStartsAt] = useState(initialSlots?.[0]?.startsAt ?? "");
+  const [slotsFailed, setSlotsFailed] = useState(initialSlots === null);
   const [isLoadingSlots, startSlotsTransition] = useTransition();
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
@@ -78,7 +74,7 @@ export function BookingFlow({
 
   function loadSlots(neighborhood: string, packageId: string) {
     slotsRequest.current?.abort();
-    setSlotsError("");
+    setSlotsFailed(false);
 
     if (!neighborhood || !packageId) {
       slotsRequest.current = null;
@@ -105,7 +101,7 @@ export function BookingFlow({
         startTransition(() => {
           setSlots([]);
           setSelectedStartsAt("");
-          setSlotsError(SLOTS_ERROR);
+          setSlotsFailed(true);
         });
       }
     });
@@ -224,7 +220,7 @@ export function BookingFlow({
                   selectedStartsAt={selectedStartsAt}
                   onSelect={(startsAt) => { setSelectedStartsAt(startsAt); setFormError(""); }}
                   isLoading={isLoadingSlots}
-                  error={slotsError}
+                  failed={slotsFailed}
                   onRetry={() => loadSlots(selectedNeighborhood, selectedPackageId)}
                   emptyMessage={selectedNeighborhood ? "No routes are open for this neighborhood in the next week. Try a nearby neighborhood or a shorter service." : "Choose a neighborhood to see open times."}
                 />

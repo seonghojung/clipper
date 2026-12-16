@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { formatSeoulDay, formatSeoulTime, seoulParts } from "@/lib/clipper/time";
 import type { AvailableSlot } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
@@ -32,18 +34,18 @@ type SlotPickerProps = {
   selectedStartsAt: string;
   onSelect: (startsAt: string) => void;
   isLoading: boolean;
-  /** Shown when there are no slots, nothing is loading and there is no error. */
+  /** Shown when there are no slots, nothing is loading and the last load didn't fail. */
   emptyMessage: string;
-  /** Why the slots couldn't be loaded; shown in place of the empty message, with a retry button. */
-  error?: string;
-  onRetry?: () => void;
+  /** The last load failed: shows an error with a retry button in place of the empty message. */
+  failed: boolean;
+  onRetry: () => void;
 };
 
 /**
  * Open arrival times grouped by Seoul day. From `sm` up every day is shown as a grid; on phones a
  * scrollable day strip shows one day at a time, so the list doesn't run for screens.
  */
-export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, emptyMessage, error, onRetry }: SlotPickerProps) {
+export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, emptyMessage, failed, onRetry }: SlotPickerProps) {
   const slotGroups = useMemo(() => groupSlotsBySeoulDay(slots), [slots]);
   const [activeDay, setActiveDay] = useState<string | null>(null);
 
@@ -85,13 +87,13 @@ export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, empty
             </div>
           </div>
         ))}
-        {!isLoading && error ? (
-          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger-ink sm:col-span-2">
-            <span>{error}</span>
-            {onRetry ? <button type="button" onClick={onRetry} className="font-bold underline underline-offset-2 hover:no-underline">Try again</button> : null}
-          </div>
+        {!isLoading && failed ? (
+          <Alert className="flex flex-wrap items-center justify-between gap-3 border-danger-line bg-danger-soft text-danger-ink sm:col-span-2">
+            <AlertDescription>We couldn’t check available times.</AlertDescription>
+            <Button type="button" variant="link" onClick={onRetry} className="h-auto p-0 font-bold text-danger-ink underline">Try again</Button>
+          </Alert>
         ) : null}
-        {!isLoading && !error && slotGroups.length === 0 ? <p className="text-sm text-ink-muted sm:col-span-2">{emptyMessage}</p> : null}
+        {!isLoading && !failed && slotGroups.length === 0 ? <p className="text-sm text-ink-muted sm:col-span-2">{emptyMessage}</p> : null}
       </div>
     </div>
   );

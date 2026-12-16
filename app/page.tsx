@@ -30,8 +30,7 @@ export default async function Home() {
       initialPackageId={hasDefaultPackage ? DEFAULT_PACKAGE_ID : (packages[0]?.id ?? "")}
       initialNeighborhood={hasDefaultNeighborhood ? DEFAULT_NEIGHBORHOOD : (neighborhoods[0] ?? "")}
       // getAvailableSlots already returns [] when either default is missing.
-      initialSlots={defaultSlots ?? []}
-      initialSlotsError={defaultSlots === null}
+      initialSlots={defaultSlots}
     />
   );
 }
