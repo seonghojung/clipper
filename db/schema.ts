@@ -66,7 +66,8 @@ export const appointments = sqliteTable("appointments", {
   neighborhood: text("neighborhood").notNull(),
   startsAt: integer("starts_at", { mode: "timestamp_ms" }).notNull(),
   endsAt: integer("ends_at", { mode: "timestamp_ms" }).notNull(),
-  status: text("status").notNull().default("confirmed"),
+  // The enum only narrows the TypeScript type; SQLite stores plain text, so no migration.
+  status: text("status", { enum: ["pending", "confirmed", "completed", "cancelled"] }).notNull().default("confirmed"),
   priceCents: integer("price_cents").notNull(),
   notes: text("notes"),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
@@ -80,3 +81,4 @@ export const appointments = sqliteTable("appointments", {
 export type Groomer = typeof groomers.$inferSelect;
 export type GroomingPackage = typeof groomingPackages.$inferSelect;
 export type Appointment = typeof appointments.$inferSelect;
+export type AppointmentStatus = Appointment["status"];

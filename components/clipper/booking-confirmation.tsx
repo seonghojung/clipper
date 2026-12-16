@@ -1,6 +1,7 @@
-import { Check, Clock3, Heart, Sparkles, X } from "lucide-react";
+import { Heart, Sparkles } from "lucide-react";
 
-import { statusHeadline, statusMeta } from "@/lib/clipper/status";
+import type { AppointmentStatus } from "@/db/schema";
+import { STATUS_META } from "@/lib/clipper/status";
 import { formatSeoulWeekdayDate } from "@/lib/clipper/time";
 import type { AppointmentDetails } from "@/lib/clipper/types";
 
@@ -8,12 +9,23 @@ type BookingConfirmationProps = {
   appointment: AppointmentDetails;
 };
 
+function headline(status: AppointmentStatus, petName: string, visitDay: string): { title: string; body: string } {
+  switch (status) {
+    case "cancelled":
+      return { title: `${petName}'s visit is cancelled.`, body: `Your visit on ${visitDay} won't go ahead. We hope to see you again soon.` };
+    case "completed":
+      return { title: `${petName}'s visit is complete.`, body: `Thanks for having us on ${visitDay}. We hope ${petName} is enjoying the fresh groom.` };
+    case "pending":
+      return { title: `${petName}'s visit is almost set.`, body: `We're confirming a groomer for ${visitDay} and will update this page once it's set.` };
+    case "confirmed":
+      return { title: `${petName} is on the books.`, body: `We'll see you on ${visitDay}. Your groomer will bring the good towels—and a little extra patience.` };
+  }
+}
+
 export function BookingConfirmation({ appointment }: BookingConfirmationProps) {
-  const { status } = appointment;
-  const { label } = statusMeta(status);
+  const { label, icon: StatusIcon } = STATUS_META[appointment.status];
   const visitDay = formatSeoulWeekdayDate(appointment.startsAt);
-  const { title, body } = statusHeadline(status, appointment.pet.name, visitDay);
-  const StatusIcon = status === "cancelled" ? X : status === "pending" ? Clock3 : Check;
+  const { title, body } = headline(appointment.status, appointment.pet.name, visitDay);
 
   return (
     <section className="relative overflow-hidden rounded-2xl bg-navy px-5 py-8 text-white shadow-[0_28px_80px_rgba(10,37,64,0.24)] sm:px-8 sm:py-10">

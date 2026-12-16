@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { ThemeToggle } from "@/components/clipper/theme-toggle";
 import { countUpcomingAppointments, getAppointments } from "@/lib/clipper/data";
-import { STATUS_TEXT_CLASS, statusMeta } from "@/lib/clipper/status";
+import { STATUS_META } from "@/lib/clipper/status";
 import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 
 export const dynamic = "force-dynamic";
@@ -27,13 +27,16 @@ export default async function AppointmentsPage() {
 
         {appointments.length ? (
           <div className="mt-12 overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_28px_80px_rgb(38_46_77/10%)]">
-            {appointments.map((appointment) => (
-              <Link key={appointment.id} href={`/appointments/${appointment.reference}`} className="grid gap-4 border-b border-line-soft p-5 last:border-b-0 hover:bg-canvas sm:grid-cols-[1.25fr_1fr_auto] sm:items-center sm:p-7">
-                <div><p className="text-xl font-bold tracking-[-0.035em]">{appointment.pet.name} · {appointment.package.name}</p><p className="mt-1 text-sm text-ink-muted">{appointment.neighborhood} · {appointment.groomer?.name ?? "Groomer pending"}</p></div>
-                <div><p className="text-sm font-semibold">{formatSeoulDateTime(appointment.startsAt)}</p><p className={`mt-1 text-xs font-semibold uppercase tracking-[0.1em] ${STATUS_TEXT_CLASS[statusMeta(appointment.status).tone]}`}>{statusMeta(appointment.status).label}</p></div>
-                <div className="flex items-center justify-between gap-5 sm:block sm:text-right"><span className="font-bold">{formatMoney(appointment.priceCents)}</span><span className="ml-4 text-brand-ink">›</span></div>
-              </Link>
-            ))}
+            {appointments.map((appointment) => {
+              const status = STATUS_META[appointment.status];
+              return (
+                <Link key={appointment.id} href={`/appointments/${appointment.reference}`} className="grid gap-4 border-b border-line-soft p-5 last:border-b-0 hover:bg-canvas sm:grid-cols-[1.25fr_1fr_auto] sm:items-center sm:p-7">
+                  <div><p className="text-xl font-bold tracking-[-0.035em]">{appointment.pet.name} · {appointment.package.name}</p><p className="mt-1 text-sm text-ink-muted">{appointment.neighborhood} · {appointment.groomer?.name ?? "Groomer pending"}</p></div>
+                  <div><p className="text-sm font-semibold">{formatSeoulDateTime(appointment.startsAt)}</p><p className={`mt-1 text-xs font-semibold uppercase tracking-[0.1em] ${status.textClass}`}>{status.label}</p></div>
+                  <div className="flex items-center justify-between gap-5 sm:block sm:text-right"><span className="font-bold">{formatMoney(appointment.priceCents)}</span><span className="ml-4 text-brand-ink">›</span></div>
+                </Link>
+              );
+            })}
           </div>
         ) : (
           <div className="mt-12 rounded-2xl border border-line bg-surface p-8 sm:p-12"><h2 className="text-2xl font-bold tracking-[-0.04em]">No appointments yet.</h2><p className="mt-3 text-ink-muted">When you book a visit, it will appear here.</p><Link href="/#book-prism" className="mt-7 inline-flex rounded-full bg-navy px-6 py-3 text-sm font-bold !text-white">Book your first visit ›</Link></div>

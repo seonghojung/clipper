@@ -1,16 +1,15 @@
 import {
   CalendarDays,
-  Check,
   Clock3,
   Dog,
   MapPin,
   Scissors,
   StickyNote,
   UserRound,
-  X,
 } from "lucide-react";
 
-import { STATUS_BADGE_CLASS, statusMeta } from "@/lib/clipper/status";
+import { Badge } from "@/components/ui";
+import { STATUS_META } from "@/lib/clipper/status";
 import { formatMoney, formatSeoulLongDate, formatSeoulTime } from "@/lib/clipper/time";
 import type { AppointmentDetails } from "@/lib/clipper/types";
 
@@ -20,7 +19,7 @@ type AppointmentCardProps = {
 
 export function AppointmentCard({ appointment }: AppointmentCardProps) {
   const { pet, groomer, package: service } = appointment;
-  const status = statusMeta(appointment.status);
+  const { label, tone, icon: StatusIcon } = STATUS_META[appointment.status];
   const appointmentDate = formatSeoulLongDate(appointment.startsAt);
   const startTime = formatSeoulTime(appointment.startsAt);
   const endTime = formatSeoulTime(appointment.endsAt);
@@ -35,10 +34,10 @@ export function AppointmentCard({ appointment }: AppointmentCardProps) {
               {pet.name}&apos;s appointment
             </h2>
           </div>
-          <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold ${STATUS_BADGE_CLASS[status.tone]}`}>
-            {appointment.status === "cancelled" ? <X aria-hidden="true" className="size-3.5" strokeWidth={3} /> : <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />}
-            {status.label}
-          </span>
+          <Badge variant={tone} className="gap-2 px-3 py-1.5 font-bold">
+            <StatusIcon aria-hidden="true" className="size-3.5" strokeWidth={3} />
+            {label}
+          </Badge>
         </div>
       </div>
 
