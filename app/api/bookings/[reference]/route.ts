@@ -10,8 +10,8 @@ import {
   isWithinBookingWindow,
 } from "@/lib/clipper/data";
 import { getDatabase } from "@/lib/clipper/db";
-import { logError, logInfo } from "@/lib/clipper/log";
-import { readJsonBody } from "@/lib/clipper/request";
+import { logInfo } from "@/lib/clipper/log";
+import { jsonError, optionalString, readJsonBody, withErrorResponse } from "@/lib/clipper/request";
 
 type RouteContext = { params: Promise<{ reference: string }> };
 
@@ -24,30 +24,18 @@ type RescheduleRequest = {
 // Each retry re-runs the groomer search, which then sees the booking that won the race.
 const MAX_ASSIGNMENT_ATTEMPTS = 3;
 
-function optionalString(value: unknown): string | undefined {
-  return typeof value === "string" && value.trim() ? value.trim() : undefined;
-}
-
 function noGroomerAvailable(): Response {
-  return Response.json(
-    { ok: false, error: "No groomer is available for that neighborhood and time." },
-    { status: 409 },
-  );
+  return jsonError(409, "No groomer is available for that neighborhood and time.");
 }
 
 /** Reschedule a booking (new time and/or package), keeping its reference. */
 export async function PATCH(request: Request, { params }: RouteContext) {
   const { reference } = await params;
-
-  try {
-    return await rescheduleBooking(request, reference);
-  } catch (error) {
-    logError("Could not reschedule booking", error, { bookingReference: reference });
-    return Response.json(
-      { ok: false, error: "We could not change your booking. Please try again." },
-      { status: 500 },
-    );
-  }
+  return withErrorResponse(() => rescheduleBooking(request, reference), {
+    log: "Could not reschedule booking",
+    userError: "We could not change your booking. Please try again.",
+    fields: { bookingReference: reference },
+  });
 }
 
 async function rescheduleBooking(request: Request, reference: string): Promise<Response> {
@@ -59,22 +47,16 @@ async function rescheduleBooking(request: Request, reference: string): Promise<R
   const startsAtInput = optionalString(input.startsAt);
   const packageIdInput = optionalString(input.packageId);
 
-  if (!petName) {
-    return Response.json({ ok: false, error: "Missing required fields: petName." }, { status: 400 });
-  }
-  if (!startsAtInput && !packageIdInput) {
-    return Response.json({ ok: false, error: "Provide a new startsAt or packageId." }, { status: 400 });
-  }
+  if (!petName) return jsonError(400, "Missing required fields: petName.");
+  if (!startsAtInput && !packageIdInput) return jsonError(400, "Provide a new startsAt or packageId.");
 
   const newStartsAt = startsAtInput ? new Date(startsAtInput) : undefined;
   if (newStartsAt && Number.isNaN(newStartsAt.getTime())) {
-    return Response.json({ ok: false, error: "startsAt must be a valid date." }, { status: 400 });
+    return jsonError(400, "startsAt must be a valid date.");
   }
 
   const authorization = await authorizeCustomerChange(reference, petName);
-  if (!authorization.ok) {
-    return Response.json({ ok: false, error: authorization.error }, { status: authorization.status });
-  }
+  if (!authorization.ok) return jsonError(authorization.status, authorization.error);
   const { appointment } = authorization;
 
   const startsAt = newStartsAt ?? appointment.startsAt;
@@ -83,15 +65,12 @@ async function rescheduleBooking(request: Request, reference: string): Promise<R
   const packageChanged = packageId !== appointment.packageId;
 
   if (!timeChanged && !packageChanged) {
-    return Response.json(
-      { ok: false, error: "That's already your booking's time and service." },
-      { status: 400 },
-    );
+    return jsonError(400, "That's already your booking's time and service.");
   }
 
   // 409 like a taken slot, so the client refreshes its open times.
   if (timeChanged && !isWithinBookingWindow(startsAt)) {
-    return Response.json({ ok: false, error: "That time is no longer open for booking." }, { status: 409 });
+    return jsonError(409, "That time is no longer open for booking.");
   }
 
   const db = getDatabase();
@@ -102,9 +81,7 @@ async function rescheduleBooking(request: Request, reference: string): Promise<R
       excludeAppointmentId: appointment.id,
       preferredGroomerId: appointment.groomerId,
     });
-    if (!search) {
-      return Response.json({ ok: false, error: "Grooming package was not found." }, { status: 404 });
-    }
+    if (!search) return jsonError(404, "Grooming package was not found.");
     const { groomingPackage, endsAt, groomerId } = search;
     if (!groomerId) return noGroomerAvailable();
 
@@ -142,7 +119,7 @@ async function rescheduleBooking(request: Request, reference: string): Promise<R
       .where(eq(appointments.id, appointment.id))
       .limit(1);
     if (!current || !isModifiableStatus(current.status)) {
-      return Response.json({ ok: false, error: "This booking can no longer be changed." }, { status: 409 });
+      return jsonError(409, "This booking can no longer be changed.");
     }
   }
 

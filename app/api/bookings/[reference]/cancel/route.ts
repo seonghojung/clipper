@@ -3,40 +3,30 @@ import { and, eq, inArray } from "drizzle-orm";
 import { appointments } from "@/db/schema";
 import { MODIFIABLE_STATUSES, authorizeCustomerChange } from "@/lib/clipper/data";
 import { getDatabase } from "@/lib/clipper/db";
-import { logError, logInfo } from "@/lib/clipper/log";
-import { readJsonBody } from "@/lib/clipper/request";
+import { logInfo } from "@/lib/clipper/log";
+import { jsonError, optionalString, readJsonBody, withErrorResponse } from "@/lib/clipper/request";
 
 type RouteContext = { params: Promise<{ reference: string }> };
 
 /** Cancel a booking. Cancellation is final; the freed slot reopens immediately. */
 export async function POST(request: Request, { params }: RouteContext) {
   const { reference } = await params;
-
-  try {
-    return await cancelBooking(request, reference);
-  } catch (error) {
-    logError("Could not cancel booking", error, { bookingReference: reference });
-    return Response.json(
-      { ok: false, error: "We could not cancel your booking. Please try again." },
-      { status: 500 },
-    );
-  }
+  return withErrorResponse(() => cancelBooking(request, reference), {
+    log: "Could not cancel booking",
+    userError: "We could not cancel your booking. Please try again.",
+    fields: { bookingReference: reference },
+  });
 }
 
 async function cancelBooking(request: Request, reference: string): Promise<Response> {
   const parsed = await readJsonBody<{ petName?: unknown }>(request);
   if (!parsed.ok) return parsed.response;
-  const input = parsed.body;
 
-  const petName = typeof input.petName === "string" ? input.petName.trim() : "";
-  if (!petName) {
-    return Response.json({ ok: false, error: "Missing required fields: petName." }, { status: 400 });
-  }
+  const petName = optionalString(parsed.body.petName);
+  if (!petName) return jsonError(400, "Missing required fields: petName.");
 
   const authorization = await authorizeCustomerChange(reference, petName);
-  if (!authorization.ok) {
-    return Response.json({ ok: false, error: authorization.error }, { status: authorization.status });
-  }
+  if (!authorization.ok) return jsonError(authorization.status, authorization.error);
 
   const updated = await getDatabase()
     .update(appointments)
@@ -49,9 +39,7 @@ async function cancelBooking(request: Request, reference: string): Promise<Respo
     )
     .returning({ id: appointments.id });
 
-  if (updated.length === 0) {
-    return Response.json({ ok: false, error: "This booking can no longer be changed." }, { status: 409 });
-  }
+  if (updated.length === 0) return jsonError(409, "This booking can no longer be changed.");
 
   logInfo("Clipper booking cancelled", { bookingReference: reference });
 

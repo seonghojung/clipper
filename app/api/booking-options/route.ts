@@ -1,15 +1,9 @@
 import { getBookingOptions } from "@/lib/clipper/data";
-import { logError } from "@/lib/clipper/log";
+import { withErrorResponse } from "@/lib/clipper/request";
 
-export async function GET() {
-  try {
-    return Response.json(await getBookingOptions());
-  } catch (error) {
-    logError("Could not load booking options", error);
-
-    return Response.json(
-      { ok: false, error: "We could not load booking options." },
-      { status: 500 },
-    );
-  }
+export function GET() {
+  return withErrorResponse(async () => Response.json(await getBookingOptions()), {
+    log: "Could not load booking options",
+    userError: "We could not load booking options.",
+  });
 }

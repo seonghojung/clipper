@@ -1,5 +1,5 @@
 import { getAppointmentIdByReference, getAvailableSlots } from "@/lib/clipper/data";
-import { logError } from "@/lib/clipper/log";
+import { jsonError, withErrorResponse } from "@/lib/clipper/request";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -9,25 +9,22 @@ export async function GET(request: Request) {
   const reference = searchParams.get("reference")?.trim();
 
   if (!neighborhood || !packageId) {
-    return Response.json(
-      { ok: false, error: "neighborhood and packageId are required." },
-      { status: 400 },
-    );
+    return jsonError(400, "neighborhood and packageId are required.");
   }
 
-  try {
-    const excludeAppointmentId = reference
-      ? ((await getAppointmentIdByReference(reference)) ?? undefined)
-      : undefined;
-    return Response.json({
-      slots: await getAvailableSlots(neighborhood, packageId, { excludeAppointmentId }),
-    });
-  } catch (error) {
-    logError("Could not load booking slots", error, { neighborhood, packageId });
-
-    return Response.json(
-      { ok: false, error: "We could not load available times." },
-      { status: 500 },
-    );
-  }
+  return withErrorResponse(
+    async () => {
+      const excludeAppointmentId = reference
+        ? ((await getAppointmentIdByReference(reference)) ?? undefined)
+        : undefined;
+      return Response.json({
+        slots: await getAvailableSlots(neighborhood, packageId, { excludeAppointmentId }),
+      });
+    },
+    {
+      log: "Could not load booking slots",
+      userError: "We could not load available times.",
+      fields: { neighborhood, packageId },
+    },
+  );
 }
