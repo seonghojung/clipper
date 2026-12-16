@@ -1,12 +1,12 @@
-import { eq } from "drizzle-orm";
-
-import {
-  appointments,
-  groomingPackages,
-} from "@/db/schema";
+import type { Appointment } from "@/db/schema";
 import { MAX_APARTMENT_LENGTH } from "@/lib/clipper/constants";
-import { findAvailableGroomer, isWithinBookingWindow } from "@/lib/clipper/data";
-import { getDatabase } from "@/lib/clipper/db";
+import {
+  findAvailableGroomer,
+  insertAppointmentIfGroomerFree,
+  isWithinBookingWindow,
+} from "@/lib/clipper/data";
+import { logError, logInfo } from "@/lib/clipper/log";
+import { readJsonBody } from "@/lib/clipper/request";
 
 type BookingRequest = {
   petName?: unknown;
@@ -23,6 +23,8 @@ type BookingRequest = {
 const REFERENCE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const REFERENCE_LENGTH = 6;
 const MAX_REFERENCE_ATTEMPTS = 5;
+// Each retry re-runs the groomer search, which then sees the booking that won the race.
+const MAX_ASSIGNMENT_ATTEMPTS = 3;
 
 function generateBookingReference(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(REFERENCE_LENGTH));
@@ -41,17 +43,52 @@ function isReferenceCollision(error: unknown): boolean {
   return false;
 }
 
-export async function POST(request: Request) {
-  let input: BookingRequest;
+/**
+ * Inserts the booking under a fresh reference, drawing a new one on the rare collision.
+ * Returns the reference, or null when another booking took the groomer first.
+ */
+async function insertBooking(
+  appointment: Omit<Appointment, "bookingReference"> & { groomerId: string },
+): Promise<string | null> {
+  for (let attempt = 1; ; attempt++) {
+    const bookingReference = generateBookingReference();
+    try {
+      const inserted = await insertAppointmentIfGroomerFree({ ...appointment, bookingReference });
+      return inserted ? bookingReference : null;
+    } catch (error) {
+      if (attempt >= MAX_REFERENCE_ATTEMPTS || !isReferenceCollision(error)) {
+        throw error;
+      }
+    }
+  }
+}
 
+function noGroomerAvailable(): Response {
+  return Response.json(
+    {
+      ok: false,
+      error: "No groomer is available for that neighborhood and time.",
+    },
+    { status: 409 },
+  );
+}
+
+export async function POST(request: Request) {
   try {
-    input = (await request.json()) as BookingRequest;
-  } catch {
+    return await createBooking(request);
+  } catch (error) {
+    logError("Could not create booking", error);
     return Response.json(
-      { ok: false, error: "Request body must be valid JSON." },
-      { status: 400 },
+      { ok: false, error: "We could not save your booking. Please try again." },
+      { status: 500 },
     );
   }
+}
+
+async function createBooking(request: Request): Promise<Response> {
+  const parsed = await readJsonBody<BookingRequest>(request);
+  if (!parsed.ok) return parsed.response;
+  const input = parsed.body;
 
   const requiredFields = [
     "petName",
@@ -103,76 +140,44 @@ export async function POST(request: Request) {
     );
   }
 
-  const db = getDatabase();
-  const [groomingPackage] = await db
-    .select()
-    .from(groomingPackages)
-    .where(eq(groomingPackages.id, packageId))
-    .limit(1);
-
-  if (!groomingPackage) {
-    return Response.json(
-      { ok: false, error: "Grooming package was not found." },
-      { status: 404 },
-    );
-  }
-
-  const endsAt = new Date(
-    startsAt.getTime() + groomingPackage.durationMinutes * 60 * 1000,
-  );
-  const groomerId = await findAvailableGroomer(
-    neighborhood,
-    startsAt,
-    endsAt,
-  );
-
-  if (!groomerId) {
-    return Response.json(
-      {
-        ok: false,
-        error: "No groomer is available for that neighborhood and time.",
-      },
-      { status: 409 },
-    );
-  }
-
   const now = new Date();
-  const appointmentId = `apt_${Date.now()}_${Math.random()
-    .toString(36)
-    .slice(2, 7)}`;
+  const appointmentId = `apt_${crypto.randomUUID()}`;
 
-  // A reference collision is rare but possible; draw a new one and retry.
-  let bookingReference: string;
-  for (let attempt = 1; ; attempt++) {
-    bookingReference = generateBookingReference();
-    try {
-      await db.insert(appointments).values({
-        id: appointmentId,
-        bookingReference,
-        petName,
-        petBreed,
-        groomerId,
-        packageId,
-        address,
-        neighborhood,
-        startsAt,
-        endsAt,
-        status: "confirmed",
-        priceCents: groomingPackage.priceCents,
-        // The apartment / floor / gate code is shown to the groomer as a note.
-        notes: apartment || null,
-        createdAt: now,
-        updatedAt: now,
-      });
-      break;
-    } catch (error) {
-      if (attempt >= MAX_REFERENCE_ATTEMPTS || !isReferenceCollision(error)) {
-        throw error;
-      }
+  for (let attempt = 1; attempt <= MAX_ASSIGNMENT_ATTEMPTS; attempt++) {
+    // One D1 round trip for the package and a free groomer, one for the insert.
+    const search = await findAvailableGroomer(neighborhood, packageId, startsAt);
+    if (!search) {
+      return Response.json(
+        { ok: false, error: "Grooming package was not found." },
+        { status: 404 },
+      );
+    }
+    const { groomingPackage, endsAt, groomerId } = search;
+    if (!groomerId) return noGroomerAvailable();
+
+    const bookingReference = await insertBooking({
+      id: appointmentId,
+      petName,
+      petBreed,
+      groomerId,
+      packageId,
+      address,
+      neighborhood,
+      startsAt,
+      endsAt,
+      status: "confirmed",
+      priceCents: groomingPackage.priceCents,
+      // The apartment / floor / gate code is shown to the groomer as a note.
+      notes: apartment || null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    if (bookingReference) {
+      logInfo("Clipper booking created", { bookingReference });
+      return Response.json({ ok: true, reference: bookingReference });
     }
   }
 
-  console.info("Clipper booking created", { bookingReference });
-
-  return Response.json({ ok: true, reference: bookingReference });
+  return noGroomerAvailable();
 }

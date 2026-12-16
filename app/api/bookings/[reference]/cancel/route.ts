@@ -3,6 +3,8 @@ import { and, eq, inArray } from "drizzle-orm";
 import { appointments } from "@/db/schema";
 import { MODIFIABLE_STATUSES, authorizeCustomerChange } from "@/lib/clipper/data";
 import { getDatabase } from "@/lib/clipper/db";
+import { logError, logInfo } from "@/lib/clipper/log";
+import { readJsonBody } from "@/lib/clipper/request";
 
 type RouteContext = { params: Promise<{ reference: string }> };
 
@@ -10,12 +12,21 @@ type RouteContext = { params: Promise<{ reference: string }> };
 export async function POST(request: Request, { params }: RouteContext) {
   const { reference } = await params;
 
-  let input: { petName?: unknown };
   try {
-    input = (await request.json()) as { petName?: unknown };
-  } catch {
-    return Response.json({ ok: false, error: "Request body must be valid JSON." }, { status: 400 });
+    return await cancelBooking(request, reference);
+  } catch (error) {
+    logError("Could not cancel booking", error, { bookingReference: reference });
+    return Response.json(
+      { ok: false, error: "We could not cancel your booking. Please try again." },
+      { status: 500 },
+    );
   }
+}
+
+async function cancelBooking(request: Request, reference: string): Promise<Response> {
+  const parsed = await readJsonBody<{ petName?: unknown }>(request);
+  if (!parsed.ok) return parsed.response;
+  const input = parsed.body;
 
   const petName = typeof input.petName === "string" ? input.petName.trim() : "";
   if (!petName) {
@@ -42,7 +53,7 @@ export async function POST(request: Request, { params }: RouteContext) {
     return Response.json({ ok: false, error: "This booking can no longer be changed." }, { status: 409 });
   }
 
-  console.info("Clipper booking cancelled", { bookingReference: reference });
+  logInfo("Clipper booking cancelled", { bookingReference: reference });
 
   return Response.json({ ok: true, reference });
 }

@@ -2,11 +2,14 @@ import {
   and,
   desc,
   eq,
+  getTableColumns,
   gt,
-  inArray,
   lt,
   ne,
+  notExists,
+  sql,
 } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
 
 import {
   appointments,
@@ -16,7 +19,7 @@ import {
   groomingPackages,
 } from "@/db/schema";
 
-import type { Appointment } from "@/db/schema";
+import type { Appointment, GroomingPackage } from "@/db/schema";
 
 import { CUSTOMER_CHANGE_CUTOFF_HOURS } from "./constants";
 import { getDatabase } from "./db";
@@ -36,7 +39,7 @@ const SLOT_STEP_MS = 60 * 60 * 1000;
 export async function getBookingOptions(): Promise<BookingOption> {
   const db = getDatabase();
 
-  const [packageRows, neighborhoodRows] = await Promise.all([
+  const [packageRows, neighborhoodRows] = await db.batch([
     db.select().from(groomingPackages),
     db
       .select({ neighborhood: groomerServiceAreas.neighborhood })
@@ -150,21 +153,137 @@ function neighborhoodSchedules(neighborhood: string, weekday?: number) {
     );
 }
 
+function packageById(packageId: string) {
+  return getDatabase()
+    .select()
+    .from(groomingPackages)
+    .where(eq(groomingPackages.id, packageId))
+    .limit(1);
+}
+
+/** Non-cancelled bookings (in any neighborhood) overlapping [start, end) of groomers who serve `neighborhood`. */
+function neighborhoodGroomerBookings(
+  neighborhood: string,
+  start: Date,
+  end: Date,
+  excludeAppointmentId?: string,
+) {
+  return getDatabase()
+    .select({
+      groomerId: appointments.groomerId,
+      startsAt: appointments.startsAt,
+      endsAt: appointments.endsAt,
+    })
+    .from(appointments)
+    .innerJoin(
+      groomerServiceAreas,
+      eq(groomerServiceAreas.groomerId, appointments.groomerId),
+    )
+    .where(
+      and(
+        eq(groomerServiceAreas.neighborhood, neighborhood),
+        activeAppointmentOverlaps(start, end, excludeAppointmentId),
+      ),
+    );
+}
+
+type BusyInterval = { start: number; end: number };
+
+function busyByGroomer(
+  bookings: { groomerId: string | null; startsAt: Date; endsAt: Date }[],
+): Map<string, BusyInterval[]> {
+  const busy = new Map<string, BusyInterval[]>();
+  for (const booking of bookings) {
+    if (!booking.groomerId) continue;
+    const intervals = busy.get(booking.groomerId) ?? [];
+    intervals.push({ start: booking.startsAt.getTime(), end: booking.endsAt.getTime() });
+    busy.set(booking.groomerId, intervals);
+  }
+  return busy;
+}
+
+function overlapsAny(intervals: BusyInterval[] | undefined, start: number, end: number): boolean {
+  return intervals?.some((slot) => slot.start < end && slot.end > start) ?? false;
+}
+
+/** `appointments` under another name, for subqueries that look at other rows of the same table. */
+const otherAppointments = alias(appointments, "other_appointments");
+
 /**
  * Non-cancelled appointments overlapping [start, end), optionally ignoring one appointment
  * (the one being rescheduled, so it doesn't block its own new time).
  */
-function activeAppointmentOverlaps(start: Date, end: Date, excludeAppointmentId?: string) {
+function activeAppointmentOverlaps(
+  start: Date,
+  end: Date,
+  excludeAppointmentId?: string,
+  table: typeof appointments | typeof otherAppointments = appointments,
+) {
   return and(
-    lt(appointments.startsAt, end),
-    gt(appointments.endsAt, start),
-    ne(appointments.status, "cancelled"),
-    excludeAppointmentId === undefined ? undefined : ne(appointments.id, excludeAppointmentId),
+    lt(table.startsAt, end),
+    gt(table.endsAt, start),
+    ne(table.status, "cancelled"),
+    excludeAppointmentId === undefined ? undefined : ne(table.id, excludeAppointmentId),
   );
+}
+
+/**
+ * SQL condition that `groomerId` has no non-cancelled appointment overlapping [start, end), other
+ * than `excludeAppointmentId`. Put it in the WHERE of the write itself: D1 has no interactive
+ * transactions, so a check in an earlier query can be stale by the time the write runs.
+ */
+export function groomerIsFree(
+  groomerId: string,
+  start: Date,
+  end: Date,
+  excludeAppointmentId?: string,
+) {
+  return notExists(
+    getDatabase()
+      .select({ id: otherAppointments.id })
+      .from(otherAppointments)
+      .where(
+        and(
+          eq(otherAppointments.groomerId, groomerId),
+          activeAppointmentOverlaps(start, end, excludeAppointmentId, otherAppointments),
+        ),
+      ),
+  );
+}
+
+/**
+ * Inserts `appointment` only if its groomer is still free for its time, as one
+ * `INSERT … SELECT … WHERE NOT EXISTS` statement, so two concurrent bookings can't both take the
+ * same groomer. Returns false when another booking took the groomer first.
+ */
+export async function insertAppointmentIfGroomerFree(
+  appointment: Appointment & { groomerId: string },
+): Promise<boolean> {
+  const columns = getTableColumns(appointments);
+  // Every column, in table order (the INSERT lists them all), encoded like a normal insert would.
+  const values = sql.join(
+    (Object.keys(columns) as (keyof typeof columns)[]).map((key) =>
+      sql.param(appointment[key], columns[key]),
+    ),
+    sql`, `,
+  );
+
+  const inserted = await getDatabase()
+    .insert(appointments)
+    .select(
+      sql`select ${values} where ${groomerIsFree(appointment.groomerId, appointment.startsAt, appointment.endsAt)}`,
+    )
+    .returning({ id: appointments.id });
+
+  return inserted.length > 0;
 }
 
 /** Statuses a customer can still cancel or reschedule. */
 export const MODIFIABLE_STATUSES = ["confirmed", "pending"] as const;
+
+export function isModifiableStatus(status: string): boolean {
+  return (MODIFIABLE_STATUSES as readonly string[]).includes(status);
+}
 
 /** Whether the customer can still cancel or reschedule online: active, and before the cutoff. */
 export function canCustomerModify(
@@ -173,7 +292,7 @@ export function canCustomerModify(
 ): boolean {
   const startsAtMs = new Date(appointment.startsAt).getTime();
   return (
-    (MODIFIABLE_STATUSES as readonly string[]).includes(appointment.status) &&
+    isModifiableStatus(appointment.status) &&
     startsAtMs - now.getTime() >= CUSTOMER_CHANGE_CUTOFF_HOURS * 60 * 60 * 1000
   );
 }
@@ -207,7 +326,7 @@ export async function authorizeCustomerChange(
   if (normalizePetName(appointment.petName) !== normalizePetName(petName)) {
     return { ok: false, status: 403, error: "That pet name doesn't match this booking." };
   }
-  if (!(MODIFIABLE_STATUSES as readonly string[]).includes(appointment.status)) {
+  if (!isModifiableStatus(appointment.status)) {
     return { ok: false, status: 409, error: `This booking is ${appointment.status} and can no longer be changed.` };
   }
   if (!canCustomerModify(appointment, now)) {
@@ -267,47 +386,57 @@ type GroomerSearchOptions = {
   preferredGroomerId?: string | null;
 };
 
+export type GroomerSearchResult = {
+  groomingPackage: GroomingPackage;
+  endsAt: Date;
+  /** Null when no groomer serving the neighborhood is scheduled and free for the whole visit. */
+  groomerId: string | null;
+};
+
+/**
+ * Looks up the package and a free groomer for a visit starting at `startsAt`, in one D1 round
+ * trip. Returns null when the package doesn't exist.
+ */
 export async function findAvailableGroomer(
   neighborhood: string,
+  packageId: string,
   startsAt: Date,
-  endsAt: Date,
   { excludeAppointmentId, preferredGroomerId }: GroomerSearchOptions = {},
-): Promise<string | null> {
+): Promise<GroomerSearchResult | null> {
   const { dateKey, weekday } = seoulParts(startsAt);
-  const schedules = await neighborhoodSchedules(neighborhood, weekday);
+  // The visit's length isn't known until the package is read, so read the rest of the day's
+  // bookings; a visit that runs past midnight can't fit a shift anyway.
+  const dayEnd = seoulDate(addDays(dateKey, 1), "00:00");
 
-  const candidates = schedules.filter(
-    (schedule) =>
-      isSlotStart(dateKey, schedule, startsAt.getTime()) &&
-      shiftCovers(dateKey, schedule, startsAt.getTime(), endsAt.getTime()),
-  );
-  if (candidates.length === 0) return null;
+  const [packageRows, schedules, bookings] = await getDatabase().batch([
+    packageById(packageId),
+    neighborhoodSchedules(neighborhood, weekday),
+    neighborhoodGroomerBookings(neighborhood, startsAt, dayEnd, excludeAppointmentId),
+  ]);
 
-  const candidateIds = candidates.map((schedule) => schedule.groomerId);
-  const conflictingAppointments = await getDatabase()
-    .select({ groomerId: appointments.groomerId })
-    .from(appointments)
-    .where(
-      and(
-        inArray(appointments.groomerId, candidateIds),
-        activeAppointmentOverlaps(startsAt, endsAt, excludeAppointmentId),
-      ),
-    );
+  const groomingPackage = packageRows[0];
+  if (!groomingPackage) return null;
 
-  const busyGroomerIds = new Set(
-    conflictingAppointments
-      .map((appointment) => appointment.groomerId)
-      .filter((groomerId): groomerId is string => Boolean(groomerId)),
-  );
+  const startMs = startsAt.getTime();
+  const endMs = startMs + groomingPackage.durationMinutes * 60 * 1000;
+  const endsAt = new Date(endMs);
+  if (endMs > dayEnd.getTime()) return { groomingPackage, endsAt, groomerId: null };
 
-  const freeGroomerIds = candidates
-    .map((schedule) => schedule.groomerId)
-    .filter((groomerId) => !busyGroomerIds.has(groomerId));
+  const busy = busyByGroomer(bookings);
+  const freeGroomerIds = schedules
+    .filter(
+      (schedule) =>
+        isSlotStart(dateKey, schedule, startMs) &&
+        shiftCovers(dateKey, schedule, startMs, endMs) &&
+        !overlapsAny(busy.get(schedule.groomerId), startMs, endMs),
+    )
+    .map((schedule) => schedule.groomerId);
 
-  if (preferredGroomerId && freeGroomerIds.includes(preferredGroomerId)) {
-    return preferredGroomerId;
-  }
-  return freeGroomerIds[0] ?? null;
+  const groomerId =
+    preferredGroomerId && freeGroomerIds.includes(preferredGroomerId)
+      ? preferredGroomerId
+      : (freeGroomerIds[0] ?? null);
+  return { groomingPackage, endsAt, groomerId };
 }
 
 /**
@@ -319,48 +448,20 @@ export async function getAvailableSlots(
   packageId: string,
   { excludeAppointmentId }: { excludeAppointmentId?: string } = {},
 ): Promise<AvailableSlot[]> {
-  const db = getDatabase();
   const now = new Date();
   const { today, end: windowEnd } = bookingWindow(now);
 
-  const [packageRows, schedules, bookings] = await Promise.all([
-    db
-      .select({ durationMinutes: groomingPackages.durationMinutes })
-      .from(groomingPackages)
-      .where(eq(groomingPackages.id, packageId))
-      .limit(1),
+  const [packageRows, schedules, bookings] = await getDatabase().batch([
+    packageById(packageId),
     neighborhoodSchedules(neighborhood),
-    // Every booking (in any neighborhood) of groomers who serve this one.
-    db
-      .select({
-        groomerId: appointments.groomerId,
-        startsAt: appointments.startsAt,
-        endsAt: appointments.endsAt,
-      })
-      .from(appointments)
-      .innerJoin(
-        groomerServiceAreas,
-        eq(groomerServiceAreas.groomerId, appointments.groomerId),
-      )
-      .where(
-        and(
-          eq(groomerServiceAreas.neighborhood, neighborhood),
-          activeAppointmentOverlaps(now, windowEnd, excludeAppointmentId),
-        ),
-      ),
+    neighborhoodGroomerBookings(neighborhood, now, windowEnd, excludeAppointmentId),
   ]);
 
   const groomingPackage = packageRows[0];
   if (!groomingPackage || schedules.length === 0) return [];
 
   const durationMs = groomingPackage.durationMinutes * 60 * 1000;
-  const busyByGroomer = new Map<string, { start: number; end: number }[]>();
-  for (const booking of bookings) {
-    if (!booking.groomerId) continue;
-    const busy = busyByGroomer.get(booking.groomerId) ?? [];
-    busy.push({ start: booking.startsAt.getTime(), end: booking.endsAt.getTime() });
-    busyByGroomer.set(booking.groomerId, busy);
-  }
+  const busy = busyByGroomer(bookings);
 
   const nowMs = now.getTime();
   const starts = new Set<number>();
@@ -370,7 +471,7 @@ export async function getAvailableSlots(
 
     for (const schedule of schedules) {
       if (schedule.weekday !== weekday) continue;
-      const busy = busyByGroomer.get(schedule.groomerId) ?? [];
+      const groomerBusy = busy.get(schedule.groomerId);
 
       for (
         let start = seoulDate(dateKey, schedule.startTime).getTime();
@@ -378,8 +479,7 @@ export async function getAvailableSlots(
         start += SLOT_STEP_MS
       ) {
         if (start <= nowMs || starts.has(start)) continue;
-        const end = start + durationMs;
-        if (busy.some((slot) => slot.start < end && slot.end > start)) continue;
+        if (overlapsAny(groomerBusy, start, start + durationMs)) continue;
         starts.add(start);
       }
     }

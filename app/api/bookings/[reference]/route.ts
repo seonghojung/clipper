@@ -1,13 +1,17 @@
 import { and, eq, inArray } from "drizzle-orm";
 
-import { appointments, groomingPackages } from "@/db/schema";
+import { appointments } from "@/db/schema";
 import {
   MODIFIABLE_STATUSES,
   authorizeCustomerChange,
   findAvailableGroomer,
+  groomerIsFree,
+  isModifiableStatus,
   isWithinBookingWindow,
 } from "@/lib/clipper/data";
 import { getDatabase } from "@/lib/clipper/db";
+import { logError, logInfo } from "@/lib/clipper/log";
+import { readJsonBody } from "@/lib/clipper/request";
 
 type RouteContext = { params: Promise<{ reference: string }> };
 
@@ -17,20 +21,39 @@ type RescheduleRequest = {
   packageId?: unknown;
 };
 
+// Each retry re-runs the groomer search, which then sees the booking that won the race.
+const MAX_ASSIGNMENT_ATTEMPTS = 3;
+
 function optionalString(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+function noGroomerAvailable(): Response {
+  return Response.json(
+    { ok: false, error: "No groomer is available for that neighborhood and time." },
+    { status: 409 },
+  );
 }
 
 /** Reschedule a booking (new time and/or package), keeping its reference. */
 export async function PATCH(request: Request, { params }: RouteContext) {
   const { reference } = await params;
 
-  let input: RescheduleRequest;
   try {
-    input = (await request.json()) as RescheduleRequest;
-  } catch {
-    return Response.json({ ok: false, error: "Request body must be valid JSON." }, { status: 400 });
+    return await rescheduleBooking(request, reference);
+  } catch (error) {
+    logError("Could not reschedule booking", error, { bookingReference: reference });
+    return Response.json(
+      { ok: false, error: "We could not change your booking. Please try again." },
+      { status: 500 },
+    );
   }
+}
+
+async function rescheduleBooking(request: Request, reference: string): Promise<Response> {
+  const parsed = await readJsonBody<RescheduleRequest>(request);
+  if (!parsed.ok) return parsed.response;
+  const input = parsed.body;
 
   const petName = optionalString(input.petName);
   const startsAtInput = optionalString(input.startsAt);
@@ -72,49 +95,56 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   }
 
   const db = getDatabase();
-  const [groomingPackage] = await db
-    .select()
-    .from(groomingPackages)
-    .where(eq(groomingPackages.id, packageId))
-    .limit(1);
 
-  if (!groomingPackage) {
-    return Response.json({ ok: false, error: "Grooming package was not found." }, { status: 404 });
+  for (let attempt = 1; attempt <= MAX_ASSIGNMENT_ATTEMPTS; attempt++) {
+    // One D1 round trip for the package and a free groomer, one for the update.
+    const search = await findAvailableGroomer(appointment.neighborhood, packageId, startsAt, {
+      excludeAppointmentId: appointment.id,
+      preferredGroomerId: appointment.groomerId,
+    });
+    if (!search) {
+      return Response.json({ ok: false, error: "Grooming package was not found." }, { status: 404 });
+    }
+    const { groomingPackage, endsAt, groomerId } = search;
+    if (!groomerId) return noGroomerAvailable();
+
+    const updated = await db
+      .update(appointments)
+      .set({
+        startsAt,
+        endsAt,
+        packageId,
+        groomerId,
+        // Same service keeps the price it was booked at; a new service takes its current price.
+        priceCents: packageChanged ? groomingPackage.priceCents : appointment.priceCents,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(appointments.id, appointment.id),
+          // Guard against a cancel landing between the checks above and this write…
+          inArray(appointments.status, [...MODIFIABLE_STATUSES]),
+          // …and against another booking taking the groomer in the meantime.
+          groomerIsFree(groomerId, startsAt, endsAt, appointment.id),
+        ),
+      )
+      .returning({ id: appointments.id });
+
+    if (updated.length > 0) {
+      logInfo("Clipper booking rescheduled", { bookingReference: reference });
+      return Response.json({ ok: true, reference });
+    }
+
+    // Nothing was written: either the booking was cancelled, or the groomer was just taken.
+    const [current] = await db
+      .select({ status: appointments.status })
+      .from(appointments)
+      .where(eq(appointments.id, appointment.id))
+      .limit(1);
+    if (!current || !isModifiableStatus(current.status)) {
+      return Response.json({ ok: false, error: "This booking can no longer be changed." }, { status: 409 });
+    }
   }
 
-  const endsAt = new Date(startsAt.getTime() + groomingPackage.durationMinutes * 60 * 1000);
-  const groomerId = await findAvailableGroomer(appointment.neighborhood, startsAt, endsAt, {
-    excludeAppointmentId: appointment.id,
-    preferredGroomerId: appointment.groomerId,
-  });
-
-  if (!groomerId) {
-    return Response.json(
-      { ok: false, error: "No groomer is available for that neighborhood and time." },
-      { status: 409 },
-    );
-  }
-
-  const updated = await db
-    .update(appointments)
-    .set({
-      startsAt,
-      endsAt,
-      packageId,
-      groomerId,
-      // Same service keeps the price it was booked at; a new service takes its current price.
-      priceCents: packageChanged ? groomingPackage.priceCents : appointment.priceCents,
-      updatedAt: new Date(),
-    })
-    // Guard against a cancel landing between the checks above and this write.
-    .where(and(eq(appointments.id, appointment.id), inArray(appointments.status, [...MODIFIABLE_STATUSES])))
-    .returning({ id: appointments.id });
-
-  if (updated.length === 0) {
-    return Response.json({ ok: false, error: "This booking can no longer be changed." }, { status: 409 });
-  }
-
-  console.info("Clipper booking rescheduled", { bookingReference: reference });
-
-  return Response.json({ ok: true, reference });
+  return noGroomerAvailable();
 }
