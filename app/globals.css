@@ -43,16 +43,13 @@
   --color-danger-line: var(--danger-line);
   --color-danger-soft: var(--danger-soft);
   --color-danger-ink: var(--danger-ink);
+  --color-danger: var(--danger);
+  --color-on-navy-body: var(--on-navy-body);
+  --color-on-navy-muted: var(--on-navy-muted);
+  --color-on-navy-accent: var(--on-navy-accent);
   --color-warn-line: var(--warn-line);
   --color-warn-soft: var(--warn-soft);
   --color-warn-ink: var(--warn-ink);
-  --color-sand: var(--sand);
-  --color-sand-surface: var(--sand-surface);
-  --color-sand-line: var(--sand-line);
-  --color-sand-ink: var(--sand-ink);
-  --color-sand-muted: var(--sand-muted);
-  --color-clay: var(--clay);
-  --color-clay-soft: var(--clay-soft);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -102,16 +99,15 @@
   --danger-line: #f3c4c0;
   --danger-soft: #fff0ef;
   --danger-ink: #9f3f38;
+  /* Solid background for destructive buttons, under white text. */
+  --danger: #9f3f38;
+  /* Text on navy panels, which stay dark in both themes. */
+  --on-navy-body: #d6e2ec;
+  --on-navy-muted: #adbdcc;
+  --on-navy-accent: #80e9ff;
   --warn-line: #e4d5a3;
   --warn-soft: #fff8dc;
   --warn-ink: #775d13;
-  --sand: #f7f0e6;
-  --sand-surface: #fffaf3;
-  --sand-line: #ded2c2;
-  --sand-ink: #202321;
-  --sand-muted: #766b61;
-  --clay: #b94f3e;
-  --clay-soft: #f4e2d6;
 
   color-scheme: light;
   background: var(--background);
@@ -161,16 +157,10 @@
   --danger-line: #6b2b27;
   --danger-soft: #2c1515;
   --danger-ink: #ff9d94;
+  --danger: #c0453c;
   --warn-line: #5e4d1a;
   --warn-soft: #2a2310;
   --warn-ink: #e8c766;
-  --sand: #16120e;
-  --sand-surface: #211b15;
-  --sand-line: #3b3229;
-  --sand-ink: #f3ece2;
-  --sand-muted: #b3a596;
-  --clay: #f08a76;
-  --clay-soft: #3a221a;
 
   color-scheme: dark;
 }

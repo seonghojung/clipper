@@ -35,20 +35,20 @@ export function BookingConfirmation({ appointment }: BookingConfirmationProps) {
         <div className="mb-6 flex size-12 items-center justify-center rounded-full bg-white text-brand-ink shadow-sm">
           {cancelled ? <X aria-hidden="true" className="size-6" strokeWidth={3} /> : <Check aria-hidden="true" className="size-6" strokeWidth={3} />}
         </div>
-        <p className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#80e9ff]">
+        <p className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-on-navy-accent">
           <Sparkles aria-hidden="true" className="size-3.5" /> {status}
         </p>
         <h1 className="max-w-lg text-4xl font-bold leading-[0.98] tracking-[-0.055em] sm:text-6xl">
           {cancelled ? `${petName}'s visit is cancelled.` : `${petName} is on the books.`}
         </h1>
-        <p className="mt-5 max-w-md text-base leading-7 text-[#adbdcc] sm:text-lg">
+        <p className="mt-5 max-w-md text-base leading-7 text-on-navy-muted sm:text-lg">
           {cancelled
             ? `Your visit on ${visitDay} won't go ahead. We hope to see you again soon.`
             : `We'll see you on ${visitDay}. Your groomer will bring the good towels—and a little extra patience.`}
         </p>
-        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[#d6e2ec]">
+        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-on-navy-body">
           <span className="inline-flex items-center gap-2"><Heart aria-hidden="true" className="size-4 fill-current" /> Made for good pets</span>
-          <span className="font-mono text-xs tracking-[0.14em] text-[#80e9ff]">{details.reference ?? details.bookingReference ?? "CLP—"}</span>
+          <span className="font-mono text-xs tracking-[0.14em] text-on-navy-accent">{details.reference ?? details.bookingReference ?? "CLP—"}</span>
         </div>
       </div>
     </section>
