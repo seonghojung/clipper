@@ -14,6 +14,7 @@ import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
 
+import { FieldError } from "./field-error";
 import { SlotPicker } from "./slot-picker";
 
 export type BookingFlowData = {
@@ -43,12 +44,9 @@ const BREEDS = [
 ];
 
 const legendClassName = "text-lg font-bold tracking-[-0.025em] text-ink";
-const fieldErrorClassName = "mt-1.5 text-xs font-semibold text-danger-ink";
 
 type Field = "petName" | "petBreed" | "packageId" | "address" | "neighborhood" | "startsAt";
 type FieldErrors = Partial<Record<Field, string>>;
-/** In form order, so the first invalid field is the one that gets focus. */
-const FIELD_ORDER: Field[] = ["petName", "petBreed", "packageId", "address", "neighborhood", "startsAt"];
 
 export function BookingFlow({
   sectionId = "book",
@@ -71,7 +69,8 @@ export function BookingFlow({
   const [isLoadingSlots, startSlotsTransition] = useTransition();
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  // Field errors appear after the first submit, then follow the inputs as they change.
+  const [showFieldErrors, setShowFieldErrors] = useState(false);
   const slotsRequest = useRef<AbortController | null>(null);
   const fieldId = useId();
   const idFor = (field: Field) => `${fieldId}-${field}`;
@@ -105,7 +104,6 @@ export function BookingFlow({
         startTransition(() => {
           setSlots(data.slots);
           setSelectedStartsAt(data.slots[0]?.startsAt ?? "");
-          if (data.slots.length > 0) clearFieldError("startsAt");
         });
       } catch {
         if (controller.signal.aborted) return;
@@ -118,46 +116,8 @@ export function BookingFlow({
     });
   }
 
-  function clearFieldError(field: Field) {
-    setFieldErrors((current) => {
-      if (!current[field]) return current;
-      const next = { ...current };
-      delete next[field];
-      return next;
-    });
-  }
-
-  /** id, plus aria-invalid and aria-describedby while the field has an error. */
-  function controlProps(field: Field) {
-    return fieldErrors[field]
-      ? { id: idFor(field), "aria-invalid": true, "aria-describedby": errorIdFor(field) }
-      : { id: idFor(field) };
-  }
-
-  /** For a fieldset: focusable from script so validation can move focus to it. */
-  function groupProps(field: Field) {
-    return { id: idFor(field), tabIndex: -1, "aria-describedby": fieldErrors[field] ? errorIdFor(field) : undefined };
-  }
-
-  function fieldError(field: Field) {
-    return fieldErrors[field] ? <p id={errorIdFor(field)} className={fieldErrorClassName}>{fieldErrors[field]}</p> : null;
-  }
-
-  function handlePackageChange(packageId: string) {
-    setFormError("");
-    clearFieldError("packageId");
-    if (packageId === selectedPackageId) return;
-    setSelectedPackageId(packageId);
-    loadSlots(selectedNeighborhood, packageId);
-  }
-
-  function handleNeighborhoodChange(neighborhood: string) {
-    clearFieldError("neighborhood");
-    setSelectedNeighborhood(neighborhood);
-    loadSlots(neighborhood, selectedPackageId);
-  }
-
-  async function validateAndSubmit() {
+  /** Keys are added in form order, so the first key is the field that gets focus. */
+  function validate(): FieldErrors {
     const errors: FieldErrors = {};
     if (!petName.trim()) errors.petName = "Enter your pet’s name.";
     if (!petBreed) errors.petBreed = "Choose a breed.";
@@ -165,9 +125,40 @@ export function BookingFlow({
     if (!address.trim()) errors.address = "Enter the street address.";
     if (!selectedNeighborhood) errors.neighborhood = "Choose a neighborhood.";
     if (!selectedStartsAt) errors.startsAt = "Pick an arrival time.";
-    setFieldErrors(errors);
+    return errors;
+  }
+  const fieldErrors = showFieldErrors ? validate() : {};
 
-    const invalid = FIELD_ORDER.filter((field) => errors[field]);
+  /** id, plus aria-invalid and aria-describedby while the field has an error. */
+  function controlProps(field: Field) {
+    const invalid = Boolean(fieldErrors[field]);
+    return { id: idFor(field), "aria-invalid": invalid || undefined, "aria-describedby": invalid ? errorIdFor(field) : undefined };
+  }
+
+  /** For a fieldset: focusable from script so validation can move focus to it. */
+  function groupProps(field: Field) {
+    return { id: idFor(field), tabIndex: -1, "aria-describedby": fieldErrors[field] ? errorIdFor(field) : undefined };
+  }
+
+  function fieldError(field: Field, className?: string) {
+    return <FieldError id={errorIdFor(field)} message={fieldErrors[field]} className={className} />;
+  }
+
+  function handlePackageChange(packageId: string) {
+    setFormError("");
+    if (packageId === selectedPackageId) return;
+    setSelectedPackageId(packageId);
+    loadSlots(selectedNeighborhood, packageId);
+  }
+
+  function handleNeighborhoodChange(neighborhood: string) {
+    setSelectedNeighborhood(neighborhood);
+    loadSlots(neighborhood, selectedPackageId);
+  }
+
+  async function validateAndSubmit() {
+    setShowFieldErrors(true);
+    const invalid = Object.keys(validate()) as Field[];
     if (invalid.length > 0) {
       setFormError(invalid.length === 1 ? "Please fix the highlighted field." : `Please fix the ${invalid.length} highlighted fields.`);
       document.getElementById(idFor(invalid[0]))?.focus();
@@ -234,11 +225,11 @@ export function BookingFlow({
                 <legend className={cn(legendClassName, "mb-4")}>1. Who are we grooming?</legend>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="text-xs font-bold text-ink-muted">Pet name<Input aria-label="Pet name" {...controlProps("petName")} value={petName} onChange={(event) => { setPetName(event.target.value); clearFieldError("petName"); }} placeholder="e.g. Luna" className="mt-2 h-12 rounded-md border-line bg-surface px-4 text-base font-normal text-ink focus-visible:ring-brand aria-invalid:border-danger-ink" /></label>
+                    <label className="text-xs font-bold text-ink-muted">Pet name<Input aria-label="Pet name" {...controlProps("petName")} value={petName} onChange={(event) => setPetName(event.target.value)} placeholder="e.g. Luna" className="mt-2 h-12 rounded-md border-line bg-surface px-4 text-base font-normal text-ink focus-visible:ring-brand" /></label>
                     {fieldError("petName")}
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-ink-muted">Breed<select aria-label="Breed" {...controlProps("petBreed")} value={petBreed} onChange={(event) => { setPetBreed(event.target.value); clearFieldError("petBreed"); }} className="mt-2 h-12 w-full rounded-md border border-line bg-surface px-4 text-base font-normal text-ink outline-none focus:border-brand aria-invalid:border-danger-ink"><option value="">Choose a breed</option>{BREEDS.map((breed) => <option key={breed}>{breed}</option>)}</select></label>
+                    <label className="text-xs font-bold text-ink-muted">Breed<select aria-label="Breed" {...controlProps("petBreed")} value={petBreed} onChange={(event) => setPetBreed(event.target.value)} className="mt-2 h-12 w-full rounded-md border border-line bg-surface px-4 text-base font-normal text-ink outline-none focus:border-brand aria-invalid:border-danger-ink"><option value="">Choose a breed</option>{BREEDS.map((breed) => <option key={breed}>{breed}</option>)}</select></label>
                     {fieldError("petBreed")}
                   </div>
                 </div>
@@ -267,7 +258,7 @@ export function BookingFlow({
                 <legend className={cn(legendClassName, "mb-4")}>3. Where should we arrive?</legend>
                 <div className="grid gap-3 sm:grid-cols-[1.25fr_0.75fr]">
                   <div>
-                    <Input aria-label="Street address" {...controlProps("address")} value={address} onChange={(event) => { setAddress(event.target.value); clearFieldError("address"); }} placeholder="Street address" className="h-12 rounded-md border-line bg-surface px-4 focus-visible:ring-brand aria-invalid:border-danger-ink" />
+                    <Input aria-label="Street address" {...controlProps("address")} value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Street address" className="h-12 rounded-md border-line bg-surface px-4 focus-visible:ring-brand" />
                     {fieldError("address")}
                   </div>
                   <div>
@@ -281,11 +272,11 @@ export function BookingFlow({
               <fieldset aria-busy={isLoadingSlots} {...groupProps("startsAt")} className="outline-none">
                 <legend className={cn(legendClassName, "mb-1")}>4. Pick an arrival time</legend>
                 <p className="mb-4 text-xs text-ink-subtle">{isLoadingSlots ? "Checking available routes…" : "All times KST · matched against live groomer routes"}</p>
-                {fieldErrors.startsAt ? <p id={errorIdFor("startsAt")} className={cn(fieldErrorClassName, "-mt-2 mb-4")}>{fieldErrors.startsAt}</p> : null}
+                {fieldError("startsAt", "-mt-2 mb-4")}
                 <SlotPicker
                   slots={slots}
                   selectedStartsAt={selectedStartsAt}
-                  onSelect={(startsAt) => { setSelectedStartsAt(startsAt); setFormError(""); clearFieldError("startsAt"); }}
+                  onSelect={(startsAt) => { setSelectedStartsAt(startsAt); setFormError(""); }}
                   isLoading={isLoadingSlots}
                   emptyMessage={slotsError || (selectedNeighborhood ? "No routes are open for this neighborhood in the next week." : "Choose a neighborhood to see open times.")}
                 />

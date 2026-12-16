@@ -16,6 +16,7 @@ import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
 
+import { FieldError } from "./field-error";
 import { SlotPicker } from "./slot-picker";
 
 export type ManageBookingProps = {
@@ -91,6 +92,13 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
     document.getElementById(petNameId)?.focus();
   }
 
+  /** A 403 means the pet name didn't match the booking, so it belongs on that field. */
+  async function showResponseError(response: Response, fallback: string) {
+    const message = await readError(response, fallback);
+    if (response.status === 403) showPetNameError(message);
+    else setError(message);
+  }
+
   function openPanel(next: Panel) {
     setError("");
     setPetNameError("");
@@ -138,9 +146,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
       });
 
       if (!response.ok) {
-        const message = await readError(response, "We couldn’t change that visit. Please try again.");
-        if (response.status === 403) showPetNameError(message);
-        else setError(message);
+        await showResponseError(response, "We couldn’t change that visit. Please try again.");
         // A taken slot or a closed window: refresh what's actually open.
         if (response.status === 409) void loadSlots(selectedPackageId);
         return;
@@ -173,9 +179,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
       });
 
       if (!response.ok) {
-        const message = await readError(response, "We couldn’t cancel that visit. Please try again.");
-        if (response.status === 403) showPetNameError(message);
-        else setError(message);
+        await showResponseError(response, "We couldn’t cancel that visit. Please try again.");
         return;
       }
 
@@ -241,10 +245,10 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
           onChange={(event) => { setPetName(event.target.value); setError(""); setPetNameError(""); }}
           placeholder="e.g. Luna"
           autoComplete="off"
-          className={cn(inputClassName, "aria-invalid:border-danger-ink")}
+          className={inputClassName}
         />
       </label>
-      {petNameError ? <p id={petNameErrorId} className="mt-1.5 text-xs font-semibold text-danger-ink">{petNameError}</p> : null}
+      <FieldError id={petNameErrorId} message={petNameError} />
     </div>
   );
 
