@@ -237,7 +237,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
             <p id="manage-booking-heading" className="font-semibold text-[#0a2540]">Need to change something?</p>
             <p className="mt-1">Reschedule or cancel online until {CUSTOMER_CHANGE_CUTOFF_HOURS} hours before your visit.</p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             <Button type="button" variant="outline" aria-expanded={panel === "reschedule"} onClick={() => (panel === "reschedule" ? closePanel() : openPanel("reschedule"))} className="rounded-full border-[#dbe3ef] font-bold text-[#0a2540]">
               <CalendarClock aria-hidden="true" className="size-4" /> Reschedule
             </Button>
@@ -289,15 +289,15 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
 
             <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
               {petNameField}
-              <div className="text-right">
+              <div className="sm:text-right">
                 <p className="text-xs text-[#8898aa]">New total</p>
                 <p className="text-2xl font-bold tracking-[-0.04em] text-[#0a2540]">{formatMoney(newPriceCents)}</p>
               </div>
             </div>
 
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button type="button" variant="ghost" onClick={closePanel} disabled={submitting}>Keep current visit</Button>
-              <Button type="button" onClick={submitReschedule} disabled={submitting || loadingSlots || !selectedStartsAt || (!timeChanged && !packageChanged)} className="bg-[#635bff] font-bold !text-white hover:bg-[#635bff]/90">
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button type="button" variant="ghost" className="h-11 sm:h-9" onClick={closePanel} disabled={submitting}>Keep current visit</Button>
+              <Button type="button" onClick={submitReschedule} disabled={submitting || loadingSlots || !selectedStartsAt || (!timeChanged && !packageChanged)} className="h-11 bg-[#635bff] font-bold !text-white hover:bg-[#635bff]/90 sm:h-9">
                 {submitting ? "Saving…" : "Confirm change"}
               </Button>
             </div>
@@ -312,9 +312,9 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
               <p className="mt-1">This can’t be undone. Your time slot will be released to other customers right away.</p>
             </div>
             {petNameField}
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button type="button" variant="ghost" onClick={closePanel} disabled={submitting}>Keep visit</Button>
-              <Button type="button" onClick={submitCancel} disabled={submitting} className="bg-[#9f3f38] font-bold !text-white hover:bg-[#9f3f38]/90">
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button type="button" variant="ghost" className="h-11 sm:h-9" onClick={closePanel} disabled={submitting}>Keep visit</Button>
+              <Button type="button" onClick={submitCancel} disabled={submitting} className="h-11 bg-[#9f3f38] font-bold !text-white hover:bg-[#9f3f38]/90 sm:h-9">
                 {submitting ? "Cancelling…" : "Yes, cancel visit"}
               </Button>
             </div>

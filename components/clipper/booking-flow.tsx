@@ -162,17 +162,18 @@ export function BookingFlow({
   return (
     <section id={sectionId} className="clipper-booking clipper-booking--prism scroll-mt-5">
       <div className="mx-auto max-w-7xl px-5 pb-24 sm:px-8 lg:px-12">
-        <div className="mb-10 max-w-3xl pt-2">
+        <div className="mb-8 max-w-3xl pt-2 sm:mb-10">
           <p className="text-sm font-bold text-[#635bff]">Book a Clipper visit</p>
-          <h2 className="mt-3 text-[clamp(2.7rem,6vw,5.25rem)] font-bold leading-[0.95] tracking-[-0.06em] text-[#0a2540]">
+          <h2 className="mt-3 text-[clamp(2.4rem,calc(1.5rem+4.5vw),5.25rem)] font-bold leading-[0.95] tracking-[-0.06em] text-[#0a2540]">
             Everything your pet needs. One calm visit.
           </h2>
           <p className="mt-5 max-w-2xl text-base leading-7 text-[#53627a]">Choose the pet, service, location, and time. We’ll match the route with a trusted Seoul groomer.</p>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-[#dbe3ef] bg-white shadow-[0_32px_90px_rgb(38_46_77/12%)]">
+        {/* overflow-clip, not hidden: hidden makes this a scroll container, which breaks the sticky summary and bar. */}
+        <div className="overflow-clip rounded-2xl border border-[#dbe3ef] bg-white shadow-[0_32px_90px_rgb(38_46_77/12%)]">
           <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
-            <div className="space-y-10 p-5 sm:p-8 lg:p-10">
+            <div className="space-y-9 p-5 sm:space-y-10 sm:p-8 lg:p-10">
               {formError ? <Alert className="border-[#f3aaa0] bg-[#fff3f0] text-[#8f3d30]"><AlertDescription>{formError}</AlertDescription></Alert> : null}
 
               <fieldset>
@@ -189,7 +190,7 @@ export function BookingFlow({
                   {packages.map((pkg) => {
                     const selected = selectedPackageId === pkg.id;
                     return (
-                      <button type="button" key={pkg.id} aria-pressed={selected} onClick={() => handlePackageChange(pkg.id)} className={cn("grid w-full grid-cols-[1fr_auto] items-center gap-5 px-1 py-5 text-left", selected ? "" : "opacity-70 hover:opacity-100")}>
+                      <button type="button" key={pkg.id} aria-pressed={selected} onClick={() => handlePackageChange(pkg.id)} className={cn("grid w-full grid-cols-[1fr_auto] items-center gap-4 px-1 py-4 text-left sm:gap-5 sm:py-5", selected ? "" : "opacity-70 hover:opacity-100")}>
                         <span>
                           <span className="flex items-center gap-2 font-bold text-[#0a2540]"><span className={cn("size-2 rounded-full", selected ? "bg-[#635bff]" : "bg-[#dbe3ef]")} />{pkg.name}</span>
                           <span className="mt-1 block pl-4 text-xs leading-5 text-[#8898aa]">{pkg.description}</span>
@@ -205,7 +206,7 @@ export function BookingFlow({
                 <legend className={cn(legendClassName, "mb-4")}>3. Where should we arrive?</legend>
                 <div className="grid gap-3 sm:grid-cols-[1.25fr_0.75fr]">
                   <Input aria-label="Street address" value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Street address" className="h-12 rounded-md border-[#dbe3ef] bg-white px-4 focus-visible:ring-[#705cf6]" />
-                  <select aria-label="Neighborhood" value={selectedNeighborhood} onChange={(event) => handleNeighborhoodChange(event.target.value)} className="h-12 rounded-md border border-[#dbe3ef] bg-white px-4 text-sm outline-none"><option value="">Neighborhood</option>{neighborhoods.map((neighborhood) => <option key={neighborhood} value={neighborhood}>{neighborhood}</option>)}</select>
+                  <select aria-label="Neighborhood" value={selectedNeighborhood} onChange={(event) => handleNeighborhoodChange(event.target.value)} className="h-12 rounded-md border border-[#dbe3ef] bg-white px-4 text-base outline-none sm:text-sm"><option value="">Neighborhood</option>{neighborhoods.map((neighborhood) => <option key={neighborhood} value={neighborhood}>{neighborhood}</option>)}</select>
                 </div>
                 <Input aria-label="Apartment, floor, or gate code" value={apartment} onChange={(event) => setApartment(event.target.value)} maxLength={MAX_APARTMENT_LENGTH} placeholder="Apartment, floor, or gate code (optional)" className="mt-3 h-11 rounded-md border-[#dbe3ef] bg-white px-4" />
               </fieldset>
@@ -234,10 +235,22 @@ export function BookingFlow({
                   <div className="flex justify-between"><dt className="text-[#8898aa]">Neighborhood</dt><dd className="font-semibold text-[#0a2540]">{selectedNeighborhood || "Not selected"}</dd></div>
                 </dl>
                 <div className="my-6 flex items-end justify-between"><span className="text-sm font-semibold text-[#53627a]">Total</span><span className="text-3xl font-bold tracking-[-0.05em] text-[#0a2540]">{formatMoney(totalPrice)}</span></div>
-                <Button type="button" onClick={validateAndSubmit} disabled={submitting || isLoadingSlots || !selectedStartsAt} className="h-12 w-full rounded-md bg-[#635bff] text-sm font-bold !text-white shadow-none hover:bg-[#635bff]/90">{submitting ? "Saving your spot…" : "Confirm visit →"}</Button>
-                <p className="mt-3 text-center text-[0.68rem] leading-5 text-[#8898aa]">No charge until your groomer is confirmed.</p>
+                <Button type="button" onClick={validateAndSubmit} disabled={submitting || isLoadingSlots || !selectedStartsAt} className="hidden h-12 w-full rounded-md bg-[#635bff] text-sm font-bold !text-white shadow-none hover:bg-[#635bff]/90 lg:inline-flex">{submitting ? "Saving your spot…" : "Confirm visit →"}</Button>
+                <p className="text-center lg:mt-3 text-[0.68rem] leading-5 text-[#8898aa]">No charge until your groomer is confirmed.</p>
               </div>
             </aside>
+          </div>
+
+          {/* Phones and tablets: keep the total and confirm button in reach while scrolling the form. */}
+          <div className="sticky bottom-0 z-10 border-t border-[#e6ebf1] bg-white/95 px-5 py-3 backdrop-blur sm:px-8 lg:hidden">
+            {formError ? <p role="alert" className="mb-2 text-xs font-semibold text-[#8f3d30]">{formError}</p> : null}
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="truncate text-xs text-[#53627a]">{formatSeoulDateTime(selectedStartsAt, "Pick an arrival time")}</p>
+                <p className="text-xl font-bold tracking-[-0.04em] text-[#0a2540]">{formatMoney(totalPrice)}</p>
+              </div>
+              <Button type="button" onClick={validateAndSubmit} disabled={submitting || isLoadingSlots || !selectedStartsAt} className="h-12 shrink-0 rounded-md bg-[#635bff] px-5 text-sm font-bold !text-white shadow-none hover:bg-[#635bff]/90">{submitting ? "Saving…" : "Confirm visit →"}</Button>
+            </div>
           </div>
         </div>
       </div>
