@@ -17,7 +17,7 @@ export default async function AppointmentsPage() {
         <Link href="/" className="text-2xl font-black tracking-[-0.07em]">clipper</Link>
         <div className="flex items-center gap-3">
           <ThemeToggle />
-          <Link href="/#book-prism" className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold !text-white">Book a visit <ChevronRight aria-hidden="true" className="-mt-0.5 inline-block size-4 align-middle" /></Link>
+          <Link href="/#book-prism" className="inline-flex items-center gap-1 rounded-full bg-brand px-5 py-2.5 text-sm font-bold !text-white">Book a visit<ChevronRight aria-hidden="true" className="size-4" /></Link>
         </div>
       </header>
 
@@ -31,12 +31,12 @@ export default async function AppointmentsPage() {
               <Link key={appointment.id} href={`/appointments/${appointment.reference}`} className="grid gap-4 border-b border-line-soft p-5 last:border-b-0 hover:bg-canvas sm:grid-cols-[1.25fr_1fr_auto] sm:items-center sm:p-7">
                 <div><p className="text-xl font-bold tracking-[-0.035em]">{appointment.pet.name} · {appointment.package.name}</p><p className="mt-1 text-sm text-ink-muted">{appointment.neighborhood} · {appointment.groomer?.name ?? "Groomer pending"}</p></div>
                 <div><p className="text-sm font-semibold">{formatSeoulDateTime(appointment.startsAt)}</p><p className={`mt-1 text-xs uppercase tracking-[0.1em] ${appointment.status === "cancelled" ? "text-danger-ink" : "text-success-ink"}`}>{appointment.status}</p></div>
-                <div className="flex items-center justify-between gap-5 sm:block sm:text-right"><span className="font-bold">{formatMoney(appointment.priceCents)}</span><ChevronRight aria-hidden="true" className="ml-4 inline-block size-4 text-brand-ink" /></div>
+                <div className="flex items-center justify-between gap-4 sm:justify-end"><span className="font-bold">{formatMoney(appointment.priceCents)}</span><ChevronRight aria-hidden="true" className="size-4 text-brand-ink" /></div>
               </Link>
             ))}
           </div>
         ) : (
-          <div className="mt-12 rounded-2xl border border-line bg-surface p-8 sm:p-12"><h2 className="text-2xl font-bold tracking-[-0.04em]">No appointments yet.</h2><p className="mt-3 text-ink-muted">When you book a visit, it will appear here.</p><Link href="/#book-prism" className="mt-7 inline-flex rounded-full bg-navy px-6 py-3 text-sm font-bold !text-white">Book your first visit <ChevronRight aria-hidden="true" className="-mt-0.5 inline-block size-4 align-middle" /></Link></div>
+          <div className="mt-12 rounded-2xl border border-line bg-surface p-8 sm:p-12"><h2 className="text-2xl font-bold tracking-[-0.04em]">No appointments yet.</h2><p className="mt-3 text-ink-muted">When you book a visit, it will appear here.</p><Link href="/#book-prism" className="mt-7 inline-flex items-center gap-1 rounded-full bg-navy px-6 py-3 text-sm font-bold !text-white">Book your first visit<ChevronRight aria-hidden="true" className="size-4" /></Link></div>
         )}
       </section>
     </main>
