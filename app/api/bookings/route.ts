@@ -1,5 +1,10 @@
 import type { Appointment } from "@/db/schema";
-import { MAX_APARTMENT_LENGTH } from "@/lib/clipper/constants";
+import {
+  MAX_ADDRESS_LENGTH,
+  MAX_APARTMENT_LENGTH,
+  MAX_PET_BREED_LENGTH,
+  MAX_PET_NAME_LENGTH,
+} from "@/lib/clipper/constants";
 import {
   findAvailableGroomer,
   insertAppointmentIfGroomerFree,
@@ -124,6 +129,21 @@ async function createBooking(request: Request): Promise<Response> {
     typeof input.apartment === "string"
       ? input.apartment.trim().slice(0, MAX_APARTMENT_LENGTH)
       : "";
+
+  const tooLong = (
+    [
+      ["petName", petName, MAX_PET_NAME_LENGTH],
+      ["petBreed", petBreed, MAX_PET_BREED_LENGTH],
+      ["address", address, MAX_ADDRESS_LENGTH],
+    ] as const
+  ).find(([, value, max]) => value.length > max);
+  if (tooLong) {
+    const [field, , max] = tooLong;
+    return Response.json(
+      { ok: false, error: `${field} must be at most ${max} characters.` },
+      { status: 400 },
+    );
+  }
 
   if (Number.isNaN(startsAt.getTime())) {
     return Response.json(

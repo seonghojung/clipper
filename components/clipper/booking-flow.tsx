@@ -8,7 +8,7 @@ import { startTransition, useRef, useState, useTransition } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MAX_APARTMENT_LENGTH } from "@/lib/clipper/constants";
+import { MAX_ADDRESS_LENGTH, MAX_APARTMENT_LENGTH, MAX_PET_NAME_LENGTH } from "@/lib/clipper/constants";
 import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
@@ -179,8 +179,8 @@ export function BookingFlow({
               <fieldset>
                 <legend className={cn(legendClassName, "mb-4")}>1. Who are we grooming?</legend>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="text-xs font-bold text-ink-muted">Pet name<Input aria-label="Pet name" value={petName} onChange={(event) => setPetName(event.target.value)} placeholder="e.g. Luna" className="mt-2 h-12 rounded-md border-line bg-surface px-4 text-base font-normal text-ink focus-visible:ring-brand" /></label>
-                  <label className="text-xs font-bold text-ink-muted">Breed<select aria-label="Breed" value={petBreed} onChange={(event) => setPetBreed(event.target.value)} className="mt-2 h-12 w-full rounded-md border border-line bg-surface px-4 text-base font-normal text-ink outline-none focus:border-brand"><option value="">Choose a breed</option>{BREEDS.map((breed) => <option key={breed}>{breed}</option>)}</select></label>
+                  <label className="text-xs font-bold text-ink-muted">Pet name<Input aria-label="Pet name" name="petName" required autoComplete="off" maxLength={MAX_PET_NAME_LENGTH} value={petName} onChange={(event) => setPetName(event.target.value)} placeholder="e.g. Luna" className="mt-2 h-12 rounded-md border-line bg-surface px-4 text-base font-normal text-ink focus-visible:ring-brand" /></label>
+                  <label className="text-xs font-bold text-ink-muted">Breed<select aria-label="Breed" name="petBreed" required value={petBreed} onChange={(event) => setPetBreed(event.target.value)} className="mt-2 h-12 w-full rounded-md border border-line bg-surface px-4 text-base font-normal text-ink outline-none focus:border-brand"><option value="">Choose a breed</option>{BREEDS.map((breed) => <option key={breed}>{breed}</option>)}</select></label>
                 </div>
               </fieldset>
 
@@ -205,10 +205,10 @@ export function BookingFlow({
               <fieldset>
                 <legend className={cn(legendClassName, "mb-4")}>3. Where should we arrive?</legend>
                 <div className="grid gap-3 sm:grid-cols-[1.25fr_0.75fr]">
-                  <Input aria-label="Street address" value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Street address" className="h-12 rounded-md border-line bg-surface px-4 focus-visible:ring-brand" />
-                  <select aria-label="Neighborhood" value={selectedNeighborhood} onChange={(event) => handleNeighborhoodChange(event.target.value)} className="h-12 rounded-md border border-line bg-surface px-4 text-base outline-none sm:text-sm"><option value="">Neighborhood</option>{neighborhoods.map((neighborhood) => <option key={neighborhood} value={neighborhood}>{neighborhood}</option>)}</select>
+                  <Input aria-label="Street address" name="address" required autoComplete="address-line1" maxLength={MAX_ADDRESS_LENGTH} value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Street address" className="h-12 rounded-md border-line bg-surface px-4 focus-visible:ring-brand" />
+                  <select aria-label="Neighborhood" name="neighborhood" required value={selectedNeighborhood} onChange={(event) => handleNeighborhoodChange(event.target.value)} className="h-12 rounded-md border border-line bg-surface px-4 text-base outline-none sm:text-sm"><option value="">Neighborhood</option>{neighborhoods.map((neighborhood) => <option key={neighborhood} value={neighborhood}>{neighborhood}</option>)}</select>
                 </div>
-                <Input aria-label="Apartment, floor, or gate code" value={apartment} onChange={(event) => setApartment(event.target.value)} maxLength={MAX_APARTMENT_LENGTH} placeholder="Apartment, floor, or gate code (optional)" className="mt-3 h-11 rounded-md border-line bg-surface px-4" />
+                <Input aria-label="Apartment, floor, or gate code" name="apartment" autoComplete="address-line2" value={apartment} onChange={(event) => setApartment(event.target.value)} maxLength={MAX_APARTMENT_LENGTH} placeholder="Apartment, floor, or gate code (optional)" className="mt-3 h-11 rounded-md border-line bg-surface px-4" />
               </fieldset>
 
               <fieldset aria-busy={isLoadingSlots}>

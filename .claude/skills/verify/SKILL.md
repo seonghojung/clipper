@@ -17,7 +17,7 @@ description: How to run and drive Clipper's booking flow to verify a change at r
 ## Drive (API)
 - Slots: `GET /api/booking-slots?neighborhood=Itaewon&packageId=pkg_full_groom` → `{slots:[{startsAt}]}` (UTC ISO).
 - Book: `POST /api/bookings` JSON `{petName, petBreed, packageId, neighborhood, address, startsAt, apartment?}`.
-- Expected errors: taken or off-grid time → 409 "No groomer…"; past or beyond 7-day window → 409 "no longer open"; missing fields / bad JSON / bad date → 400; unknown package → 404.
+- Expected errors: taken or off-grid time → 409 "No groomer…"; past or beyond 7-day window → 409 "no longer open"; missing fields / bad JSON / bad date / petName, petBreed or address over its `MAX_*_LENGTH` → 400; unknown package → 404.
 
 ## Gotchas
 - A hydration-mismatch console error on `<html>`/`<body>` comes from browser extensions (`data-immersive-translate-*`, `cz-shortcut-listen`), not from the app.

@@ -10,7 +10,7 @@ import { useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CUSTOMER_CHANGE_CUTOFF_HOURS } from "@/lib/clipper/constants";
+import { CUSTOMER_CHANGE_CUTOFF_HOURS, MAX_PET_NAME_LENGTH } from "@/lib/clipper/constants";
 import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
@@ -224,7 +224,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
   const petNameField = (
     <label className="block text-xs font-bold text-ink-muted">
       Pet name on this booking
-      <Input aria-label="Pet name on this booking" value={petName} onChange={(event) => { setPetName(event.target.value); setError(""); }} placeholder="e.g. Luna" autoComplete="off" className={inputClassName} />
+      <Input aria-label="Pet name on this booking" name="petName" required maxLength={MAX_PET_NAME_LENGTH} value={petName} onChange={(event) => { setPetName(event.target.value); setError(""); }} placeholder="e.g. Luna" autoComplete="off" className={inputClassName} />
     </label>
   );
 
