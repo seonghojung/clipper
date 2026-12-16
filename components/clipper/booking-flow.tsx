@@ -44,7 +44,7 @@ const BREEDS = [
 
 const legendClassName = "text-lg font-bold tracking-[-0.025em] text-ink";
 /** Every text field and select in the form: same height, type, colours and focus ring. */
-const fieldClassName = "h-12 rounded-md border-line bg-surface px-4 font-normal text-ink focus-visible:ring-brand";
+const fieldClassName = "h-12 border-line bg-surface px-4 font-normal text-ink focus-visible:ring-brand";
 
 export function BookingFlow({
   sectionId = "book",
