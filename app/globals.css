@@ -23,6 +23,36 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-body: var(--ink-body);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-navy: var(--navy);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-success-line: var(--success-line);
+  --color-success-soft: var(--success-soft);
+  --color-success-ink: var(--success-ink);
+  --color-info-line: var(--info-line);
+  --color-info-ink: var(--info-ink);
+  --color-danger-line: var(--danger-line);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-ink: var(--danger-ink);
+  --color-warn-line: var(--warn-line);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-ink: var(--warn-ink);
+  --color-sand: var(--sand);
+  --color-sand-surface: var(--sand-surface);
+  --color-sand-line: var(--sand-line);
+  --color-sand-ink: var(--sand-ink);
+  --color-sand-muted: var(--sand-muted);
+  --color-clay: var(--clay);
+  --color-clay-soft: var(--clay-soft);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -50,6 +80,39 @@
   --border: #e4e4e7;
   --input: #e4e4e7;
   --ring: #a1a1aa;
+
+  /* Clipper palette */
+  --canvas: #f7f9fc;
+  --surface: #ffffff;
+  --ink: #0a2540;
+  --ink-body: #425466;
+  --ink-muted: #53627a;
+  --ink-subtle: #8898aa;
+  --line: #dbe3ef;
+  --line-soft: #e6ebf1;
+  --navy: #0a2540;
+  --brand: #635bff;
+  --brand-ink: #635bff;
+  --brand-soft: #eef1ff;
+  --success-line: #bfe8db;
+  --success-soft: #e7f8f1;
+  --success-ink: #08775d;
+  --info-line: #cbd8ff;
+  --info-ink: #4353a3;
+  --danger-line: #f3c4c0;
+  --danger-soft: #fff0ef;
+  --danger-ink: #9f3f38;
+  --warn-line: #e4d5a3;
+  --warn-soft: #fff8dc;
+  --warn-ink: #775d13;
+  --sand: #f7f0e6;
+  --sand-surface: #fffaf3;
+  --sand-line: #ded2c2;
+  --sand-ink: #202321;
+  --sand-muted: #766b61;
+  --clay: #b94f3e;
+  --clay-soft: #f4e2d6;
+
   color-scheme: light;
   background: var(--background);
   color: var(--foreground);
@@ -77,6 +140,38 @@
   --border: #27272a;
   --input: #27272a;
   --ring: #71717a;
+
+  --canvas: #0b1220;
+  --surface: #111a2c;
+  --ink: #e8eef6;
+  --ink-body: #b4c0cf;
+  --ink-muted: #9aa8bb;
+  --ink-subtle: #7d8da3;
+  --line: #26344c;
+  --line-soft: #1d2a40;
+  --navy: #18284a;
+  --brand: #635bff;
+  --brand-ink: #a29dff;
+  --brand-soft: #1f2150;
+  --success-line: #1e5a48;
+  --success-soft: #0f2c25;
+  --success-ink: #5fd4ab;
+  --info-line: #35418a;
+  --info-ink: #aab5ff;
+  --danger-line: #6b2b27;
+  --danger-soft: #2c1515;
+  --danger-ink: #ff9d94;
+  --warn-line: #5e4d1a;
+  --warn-soft: #2a2310;
+  --warn-ink: #e8c766;
+  --sand: #16120e;
+  --sand-surface: #211b15;
+  --sand-line: #3b3229;
+  --sand-ink: #f3ece2;
+  --sand-muted: #b3a596;
+  --clay: #f08a76;
+  --clay-soft: #3a221a;
+
   color-scheme: dark;
 }
 
@@ -95,11 +190,11 @@ a {
 }
 
 .clipper-booking--prism {
-  border-block: 1px solid #dbe3ef;
-  background: #f7f9fc;
+  border-block: 1px solid var(--line);
+  background: var(--canvas);
 }
 
 .clipper-booking--prism > div > div:last-child {
-  border-color: #e2e8f0 !important;
+  border-color: var(--line) !important;
   box-shadow: 0 28px 80px rgb(38 46 77 / 12%) !important;
 }

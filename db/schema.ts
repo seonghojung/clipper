@@ -1,4 +1,5 @@
 import {
+  index,
   integer,
   primaryKey,
   sqliteTable,
@@ -30,19 +31,27 @@ export const groomerServiceAreas = sqliteTable(
       .references(() => groomers.id),
     neighborhood: text("neighborhood").notNull(),
   },
-  (table) => [primaryKey({ columns: [table.groomerId, table.neighborhood] })],
+  (table) => [
+    primaryKey({ columns: [table.groomerId, table.neighborhood] }),
+    // Lookups go by neighborhood; the primary key leads with groomer_id, so it can't serve them.
+    index("groomer_service_areas_neighborhood_idx").on(table.neighborhood, table.groomerId),
+  ],
 );
 
-export const groomerSchedules = sqliteTable("groomer_schedules", {
-  id: text("id").primaryKey(),
-  groomerId: text("groomer_id")
-    .notNull()
-    .references(() => groomers.id),
-  weekday: integer("weekday").notNull(),
-  startTime: text("start_time").notNull(),
-  endTime: text("end_time").notNull(),
-  available: integer("available", { mode: "boolean" }).notNull().default(true),
-});
+export const groomerSchedules = sqliteTable(
+  "groomer_schedules",
+  {
+    id: text("id").primaryKey(),
+    groomerId: text("groomer_id")
+      .notNull()
+      .references(() => groomers.id),
+    weekday: integer("weekday").notNull(),
+    startTime: text("start_time").notNull(),
+    endTime: text("end_time").notNull(),
+    available: integer("available", { mode: "boolean" }).notNull().default(true),
+  },
+  (table) => [index("groomer_schedules_groomer_id_weekday_idx").on(table.groomerId, table.weekday)],
+);
 
 export const appointments = sqliteTable("appointments", {
   id: text("id").primaryKey(),
@@ -62,7 +71,11 @@ export const appointments = sqliteTable("appointments", {
   notes: text("notes"),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
-});
+}, (table) => [
+  // Overlap checks ask for a groomer's visits ending after a time. Keyed on ends_at, the scan
+  // starts at the present and skips the groomer's past visits, which only grow.
+  index("appointments_groomer_id_ends_at_idx").on(table.groomerId, table.endsAt),
+]);
 
 export type Groomer = typeof groomers.$inferSelect;
 export type GroomingPackage = typeof groomingPackages.$inferSelect;

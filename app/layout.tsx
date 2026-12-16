@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { themeInitScript } from "@/components/clipper/theme-toggle";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,8 +10,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-[#f7f0e6] text-[#202321] antialiased">
+    // The init script sets the "dark" class before hydration, so the attribute differs from the server render.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-screen bg-sand text-sand-ink antialiased">
         {children}
       </body>
     </html>
