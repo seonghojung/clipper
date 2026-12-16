@@ -2,18 +2,17 @@ import { Check, Heart, Sparkles, X } from "lucide-react";
 
 import { formatSeoulWeekdayDate } from "@/lib/clipper/time";
 import type { AppointmentDetails } from "@/lib/clipper/types";
+import { cn } from "@/lib/utils";
 
 import { BookingReference } from "./booking-reference";
 
 type BookingConfirmationProps = {
   appointment: AppointmentDetails;
-  /** Arrived straight from the booking form (`?new=1`), not from a saved link. */
-  justBooked?: boolean;
+  /** Booked in the last few minutes, not reopened later from a saved link. */
+  justBooked: boolean;
 };
 
 type ConfirmationDetails = {
-  reference?: string | null;
-  bookingReference?: string;
   startsAt?: Date | number | string | null;
   status?: string | null;
   pet?: { name?: string | null } | null;
@@ -26,7 +25,7 @@ const statusLabels: Record<string, string> = {
   pending: "Pending",
 };
 
-export function BookingConfirmation({ appointment, justBooked = false }: BookingConfirmationProps) {
+export function BookingConfirmation({ appointment, justBooked }: BookingConfirmationProps) {
   const details = appointment as unknown as ConfirmationDetails;
   const petName = details.pet?.name ?? "your pet";
   const status = statusLabels[details.status ?? ""] ?? "Booked";
@@ -53,7 +52,7 @@ export function BookingConfirmation({ appointment, justBooked = false }: Booking
         <div className="mt-8 rounded-xl bg-white/10 px-4 py-4 sm:px-5">
           <BookingReference reference={appointment.reference} />
           {cancelled ? null : (
-            <p className={`mt-3 text-sm leading-6 ${justBooked ? "font-semibold text-white" : "text-[#d6e2ec]"}`}>
+            <p className={cn("mt-3 text-sm leading-6", justBooked ? "font-semibold text-white" : "text-[#d6e2ec]")}>
               Save this reference. You&apos;ll need it and {petName}&apos;s name to change or cancel the visit online.
             </p>
           )}

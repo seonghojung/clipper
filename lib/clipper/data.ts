@@ -297,6 +297,13 @@ export function canCustomerModify(
   );
 }
 
+/** Booked in the last few minutes: the confirmation page stresses saving the reference. */
+export function isJustBooked(appointment: { createdAt: Date | string }, now: Date = new Date()): boolean {
+  return now.getTime() - new Date(appointment.createdAt).getTime() < JUST_BOOKED_MINUTES * 60 * 1000;
+}
+
+const JUST_BOOKED_MINUTES = 10;
+
 function normalizePetName(name: string): string {
   return name.normalize("NFC").trim().toLowerCase();
 }
