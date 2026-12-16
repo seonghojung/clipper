@@ -1,6 +1,5 @@
 import {
   and,
-  desc,
   eq,
   getTableColumns,
   gt,
@@ -89,32 +88,6 @@ export async function getAppointmentByReference(
     createdAt: row.appointment.createdAt.toISOString(),
     updatedAt: row.appointment.updatedAt.toISOString(),
   };
-}
-
-export async function getAppointments(): Promise<AppointmentDetails[]> {
-  const db = getDatabase();
-  const rows = await db
-    .select({
-      appointment: appointments,
-      groomer: groomers,
-      groomingPackage: groomingPackages,
-    })
-    .from(appointments)
-    .leftJoin(groomers, eq(appointments.groomerId, groomers.id))
-    .innerJoin(groomingPackages, eq(appointments.packageId, groomingPackages.id))
-    .orderBy(desc(appointments.startsAt));
-
-  return rows.map((row) => ({
-    ...row.appointment,
-    reference: row.appointment.bookingReference,
-    pet: { name: row.appointment.petName, breed: row.appointment.petBreed },
-    groomer: row.groomer,
-    package: row.groomingPackage,
-    startsAt: row.appointment.startsAt.toISOString(),
-    endsAt: row.appointment.endsAt.toISOString(),
-    createdAt: row.appointment.createdAt.toISOString(),
-    updatedAt: row.appointment.updatedAt.toISOString(),
-  }));
 }
 
 /** The Seoul day `now` falls on and the end of the last bookable day. */
@@ -339,6 +312,22 @@ export async function authorizeCustomerChange(
   return { ok: true, appointment };
 }
 
+/**
+ * The canonical reference of the booking with `reference` whose pet name matches (case and
+ * surrounding spaces ignored), or null. Accepts the reference in any case, with or without "CLP-".
+ */
+export async function findBookingReference(reference: string, petName: string): Promise<string | null> {
+  const code = reference.trim().toUpperCase();
+  const canonical = code.startsWith("CLP-") ? code : `CLP-${code}`;
+  const [row] = await getDatabase()
+    .select({ bookingReference: appointments.bookingReference, petName: appointments.petName })
+    .from(appointments)
+    .where(eq(appointments.bookingReference, canonical))
+    .limit(1);
+  if (!row || normalizePetName(row.petName) !== normalizePetName(petName)) return null;
+  return row.bookingReference;
+}
+
 /** The id of the booking with `reference`, or null. */
 export async function getAppointmentIdByReference(reference: string): Promise<string | null> {
   const [row] = await getDatabase()
@@ -365,18 +354,6 @@ function shiftCovers(
     seoulDate(dateKey, shift.startTime).getTime() <= startMs &&
     endMs <= seoulDate(dateKey, shift.endTime).getTime()
   );
-}
-
-/** Confirmed or pending visits that haven't started yet. */
-export function countUpcomingAppointments(
-  appointmentList: AppointmentDetails[],
-  now: Date = new Date(),
-): number {
-  return appointmentList.filter(
-    (appointment) =>
-      (appointment.status === "confirmed" || appointment.status === "pending") &&
-      new Date(appointment.startsAt) > now,
-  ).length;
 }
 
 type GroomerSearchOptions = {
