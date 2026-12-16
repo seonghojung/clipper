@@ -3,7 +3,7 @@
 import { ArrowUpRight, CalendarClock, Phone, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 // Direct imports: the @/components/ui barrel would pull Radix Select/RadioGroup
 // and react-day-picker into this client bundle.
@@ -11,6 +11,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CUSTOMER_CHANGE_CUTOFF_HOURS } from "@/lib/clipper/constants";
+import { readError } from "@/lib/clipper/response";
 import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
@@ -36,19 +37,13 @@ const PHONE_HREF = "tel:+8225550142";
 
 const inputClassName = "mt-2 h-11 rounded-md border-line bg-surface px-4 text-base font-normal text-ink focus-visible:ring-brand";
 
-async function readError(response: Response, fallback: string): Promise<string> {
-  try {
-    const data = (await response.json()) as { error?: string };
-    return data.error || fallback;
-  } catch {
-    return fallback;
-  }
-}
-
 export function ManageBooking({ reference, neighborhood, packageId, startsAt, priceCents, packages, state }: ManageBookingProps) {
   const router = useRouter();
+  const petNameId = useId();
+  const petNameErrorId = `${petNameId}-error`;
   const [panel, setPanel] = useState<Panel>("none");
   const [petName, setPetName] = useState("");
+  const [petNameError, setPetNameError] = useState("");
   const [selectedPackageId, setSelectedPackageId] = useState(packageId);
   const [slots, setSlots] = useState<AvailableSlot[]>([]);
   const [selectedStartsAt, setSelectedStartsAt] = useState(startsAt);
@@ -90,8 +85,15 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
     }
   }
 
+  /** Pet-name problems (empty, or not matching the booking) belong to the pet-name field. */
+  function showPetNameError(message: string) {
+    setPetNameError(message);
+    document.getElementById(petNameId)?.focus();
+  }
+
   function openPanel(next: Panel) {
     setError("");
+    setPetNameError("");
     setNotice("");
     setPanel(next);
     if (next === "reschedule") {
@@ -104,6 +106,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
     slotsRequest.current?.abort();
     setLoadingSlots(false);
     setError("");
+    setPetNameError("");
     setPanel("none");
   }
 
@@ -116,7 +119,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
 
   async function submitReschedule() {
     if (!petName.trim()) {
-      setError("Enter your pet’s name to confirm it’s your booking.");
+      showPetNameError("Enter your pet’s name to confirm it’s your booking.");
       return;
     }
     if (!selectedStartsAt || (!timeChanged && !packageChanged)) return;
@@ -135,7 +138,9 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
       });
 
       if (!response.ok) {
-        setError(await readError(response, "We couldn’t change that visit. Please try again."));
+        const message = await readError(response, "We couldn’t change that visit. Please try again.");
+        if (response.status === 403) showPetNameError(message);
+        else setError(message);
         // A taken slot or a closed window: refresh what's actually open.
         if (response.status === 409) void loadSlots(selectedPackageId);
         return;
@@ -154,7 +159,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
 
   async function submitCancel() {
     if (!petName.trim()) {
-      setError("Enter your pet’s name to confirm it’s your booking.");
+      showPetNameError("Enter your pet’s name to confirm it’s your booking.");
       return;
     }
 
@@ -168,7 +173,9 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
       });
 
       if (!response.ok) {
-        setError(await readError(response, "We couldn’t cancel that visit. Please try again."));
+        const message = await readError(response, "We couldn’t cancel that visit. Please try again.");
+        if (response.status === 403) showPetNameError(message);
+        else setError(message);
         return;
       }
 
@@ -222,10 +229,23 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
   }
 
   const petNameField = (
-    <label className="block text-xs font-bold text-ink-muted">
-      Pet name on this booking
-      <Input aria-label="Pet name on this booking" value={petName} onChange={(event) => { setPetName(event.target.value); setError(""); }} placeholder="e.g. Luna" autoComplete="off" className={inputClassName} />
-    </label>
+    <div>
+      <label className="block text-xs font-bold text-ink-muted">
+        Pet name on this booking
+        <Input
+          id={petNameId}
+          aria-label="Pet name on this booking"
+          aria-invalid={petNameError ? true : undefined}
+          aria-describedby={petNameError ? petNameErrorId : undefined}
+          value={petName}
+          onChange={(event) => { setPetName(event.target.value); setError(""); setPetNameError(""); }}
+          placeholder="e.g. Luna"
+          autoComplete="off"
+          className={cn(inputClassName, "aria-invalid:border-danger-ink")}
+        />
+      </label>
+      {petNameError ? <p id={petNameErrorId} className="mt-1.5 text-xs font-semibold text-danger-ink">{petNameError}</p> : null}
+    </div>
   );
 
   return (
