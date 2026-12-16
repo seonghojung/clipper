@@ -63,8 +63,8 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
   const packageChanged = selectedPackageId !== packageId;
   const timeChanged = Boolean(selectedStartsAt) && selectedStartsAt !== startsAt;
   const newPriceCents = packageChanged ? (selectedPackage?.priceCents ?? priceCents) : priceCents;
-  // The booked time doesn't fit the newly chosen service, so loadSlots cleared it: say why.
-  const currentTimeDropped = !loadingSlots && slots.length > 0 && !selectedStartsAt && !slots.some((slot) => slot.startsAt === startsAt);
+  // loadSlots clears the selection only when the booked time isn't among the new service's slots: say why.
+  const currentTimeDropped = packageChanged && !loadingSlots && slots.length > 0 && !selectedStartsAt;
 
   async function loadSlots(forPackageId: string) {
     slotsRequest.current?.abort();
@@ -154,7 +154,6 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
       }
 
       setPanel("none");
-      setPetName("");
       setNotice(rescheduleNotice());
       router.refresh();
     } catch {
@@ -185,7 +184,6 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
       }
 
       setPanel("none");
-      setPetName("");
       setNotice("Your visit has been cancelled.");
       router.refresh();
     } catch {
@@ -291,9 +289,11 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
               <legend className="mb-1 font-bold text-ink">New arrival time</legend>
               <p className="mb-4 text-xs text-ink-subtle">{loadingSlots ? "Checking available routes…" : `All times KST · currently ${formatSeoulDateTime(startsAt)}`}</p>
               {currentTimeDropped ? (
-                <p className="mb-4 rounded-md border border-warn-line bg-warn-soft px-4 py-3 text-sm text-warn-ink">
-                  Your current time ({formatSeoulDateTime(startsAt)}) doesn&apos;t fit {selectedPackage?.name ?? "this service"}. Pick a new time below.
-                </p>
+                <Alert className="mb-4 border-warn-line bg-warn-soft text-warn-ink">
+                  <AlertDescription>
+                    Your current time ({formatSeoulDateTime(startsAt)}) doesn&apos;t fit {selectedPackage?.name ?? "this service"}. Pick a new time below.
+                  </AlertDescription>
+                </Alert>
               ) : null}
               <SlotPicker
                 slots={slots}
