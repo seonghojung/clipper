@@ -10,9 +10,9 @@ description: How to run and drive Clipper's booking flow to verify a change at r
 - `npm run dev` → http://localhost:3000. Check: `curl -s -o /dev/null -w "%{http_code}" localhost:3000`.
 
 ## Drive (browser)
-- `/` → "Find a time" scrolls to `#book-prism`. Form is prefilled (Luna, Miniature Poodle, Full Groom, Itaewon), so pick a slot and click "Confirm visit →".
+- `/` → "Find a time" scrolls to `#book` (`BOOKING_SECTION_ID`). Form is prefilled (Luna, Miniature Poodle, Full Groom, Itaewon), so pick a slot and click "Confirm visit →".
 - Success redirects to `/appointments/CLP-XXXXXX`. `/appointments` lists all bookings with an "N upcoming" count.
-- After booking, reload `/#book-prism`: slots overlapping the booked one for that groomer should disappear.
+- After booking, reload `/#book`: slots overlapping the booked one for that groomer should disappear.
 
 ## Drive (API)
 - Slots: `GET /api/booking-slots?neighborhood=Itaewon&packageId=pkg_full_groom` → `{slots:[{startsAt}]}` (UTC ISO).

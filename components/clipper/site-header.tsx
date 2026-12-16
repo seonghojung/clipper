@@ -1,20 +1,32 @@
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
-import { BrandMark } from "@/components/clipper/brand-mark";
+import { ThemeToggle } from "@/components/clipper/theme-toggle";
+import { BOOKING_SECTION_ID } from "@/lib/clipper/constants";
+import { cn } from "@/lib/utils";
 
-export function SiteHeader({ bookingId = "book", howItWorksId = "how-it-works" }: { bookingId?: string; howItWorksId?: string }) {
+/** The one header every page shares. `className` sets the page's width and side padding. */
+export function SiteHeader({ className }: { className?: string }) {
   return (
-    <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
-      <Link href="/" aria-label="Clipper home" className="rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff6b58]">
-        <BrandMark />
-      </Link>
-      <nav className="hidden items-center gap-7 text-[0.68rem] font-bold uppercase tracking-[0.18em] text-[#686157] sm:flex">
-        <a className="transition-colors hover:text-[#ff6b58]" href={`#${howItWorksId}`}>How it works</a>
-        <a className="transition-colors hover:text-[#ff6b58]" href={`#${bookingId}`}>Book a visit</a>
+    <header className={cn("relative mx-auto flex items-center justify-between gap-3 py-5 sm:py-6", className)}>
+      <Link href="/" className="shrink-0 text-2xl font-black tracking-[-0.07em] text-ink">clipper</Link>
+      <nav aria-label="Main" className="flex items-center gap-1 sm:gap-4">
+        <ThemeToggle />
+        <Link href="/appointments" className="whitespace-nowrap px-2 py-2.5 text-sm font-semibold text-ink hover:text-brand-ink">Appointments</Link>
+        <Link href={`/#${BOOKING_SECTION_ID}`} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-brand px-4 py-2.5 text-sm font-bold !text-white shadow-[0_6px_18px_rgba(99,91,255,.25)] hover:bg-navy sm:px-5">
+          Book<span className="hidden min-[360px]:inline"> a visit</span> <ArrowUpRight aria-hidden="true" className="size-4" />
+        </Link>
       </nav>
-      <a href={`#${bookingId}`} className="rounded-full border border-[#25231e] px-4 py-2 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-[#25231e] transition-colors hover:bg-[#25231e] hover:text-[#fff8e9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff6b58] sm:px-5">
-        Book now <span aria-hidden="true">↗</span>
-      </a>
     </header>
+  );
+}
+
+/** The one footer every page shares. `className` sets the page's width and spacing. */
+export function SiteFooter({ className }: { className?: string }) {
+  return (
+    <footer className={cn("relative mx-auto flex flex-col gap-2 border-t border-line py-6 text-xs font-semibold text-ink-subtle sm:flex-row sm:items-center sm:justify-between", className)}>
+      <span>Clipper · Seoul, Korea</span>
+      <span>Thoughtful grooming, right at home.</span>
+    </footer>
   );
 }

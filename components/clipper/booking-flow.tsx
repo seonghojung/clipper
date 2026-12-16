@@ -8,7 +8,7 @@ import { startTransition, useRef, useState, useTransition } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MAX_APARTMENT_LENGTH } from "@/lib/clipper/constants";
+import { BOOKING_SECTION_ID, MAX_APARTMENT_LENGTH } from "@/lib/clipper/constants";
 import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
@@ -44,7 +44,7 @@ const BREEDS = [
 const legendClassName = "text-lg font-bold tracking-[-0.025em] text-ink";
 
 export function BookingFlow({
-  sectionId = "book",
+  sectionId = BOOKING_SECTION_ID,
   packages,
   neighborhoods,
   initialPackageId,
