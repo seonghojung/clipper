@@ -1,16 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { startTransition, useMemo, useRef, useState, useTransition } from "react";
+import { startTransition, useRef, useState, useTransition } from "react";
 
 // Direct imports: the @/components/ui barrel would pull Radix Select/RadioGroup
 // and react-day-picker into this client bundle.
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatMoney, formatSeoulDay, formatSeoulTime, seoulParts } from "@/lib/clipper/time";
+import { MAX_APARTMENT_LENGTH } from "@/lib/clipper/constants";
+import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
+
+import { SlotPicker } from "./slot-picker";
 
 export type BookingFlowData = {
   packages: GroomingPackage[];
@@ -18,12 +21,6 @@ export type BookingFlowData = {
   initialPackageId: string;
   initialNeighborhood: string;
   initialSlots: AvailableSlot[];
-};
-
-type SlotGroup = {
-  dateKey: string;
-  dateLabel: string;
-  slots: { startsAt: string; timeLabel: string }[];
 };
 
 const BREEDS = [
@@ -37,25 +34,14 @@ const BREEDS = [
   "Shiba Inu",
   "Welsh Corgi",
   "Yorkshire Terrier",
+  "Maltese",
+  "Bichon Frise",
+  "Shih Tzu",
+  "Chihuahua",
   "Mixed Breed",
 ];
 
 const legendClassName = "text-lg font-bold tracking-[-0.025em] text-[#0a2540]";
-
-function groupSlotsBySeoulDay(slots: AvailableSlot[]): SlotGroup[] {
-  const groups = new Map<string, SlotGroup>();
-  for (const slot of slots) {
-    const date = new Date(slot.startsAt);
-    const { dateKey } = seoulParts(date);
-    let group = groups.get(dateKey);
-    if (!group) {
-      group = { dateKey, dateLabel: formatSeoulDay(date), slots: [] };
-      groups.set(dateKey, group);
-    }
-    group.slots.push({ startsAt: slot.startsAt, timeLabel: formatSeoulTime(date) });
-  }
-  return [...groups.values()];
-}
 
 export function BookingFlow({
   sectionId = "book",
@@ -84,10 +70,6 @@ export function BookingFlow({
   const selectedPackage = packages.find((pkg) => pkg.id === selectedPackageId);
   const totalPrice = selectedPackage?.priceCents ?? 0;
   const durationMinutes = selectedPackage?.durationMinutes ?? 0;
-  const slotGroups = useMemo(() => groupSlotsBySeoulDay(slots), [slots]);
-  const selectedSlotLabel = selectedStartsAt
-    ? `${formatSeoulDay(selectedStartsAt)}, ${formatSeoulTime(selectedStartsAt)}`
-    : "";
 
   function loadSlots(neighborhood: string, packageId: string) {
     slotsRequest.current?.abort();
@@ -225,30 +207,19 @@ export function BookingFlow({
                   <Input aria-label="Street address" value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Street address" className="h-12 rounded-md border-[#dbe3ef] bg-white px-4 focus-visible:ring-[#705cf6]" />
                   <select aria-label="Neighborhood" value={selectedNeighborhood} onChange={(event) => handleNeighborhoodChange(event.target.value)} className="h-12 rounded-md border border-[#dbe3ef] bg-white px-4 text-sm outline-none"><option value="">Neighborhood</option>{neighborhoods.map((neighborhood) => <option key={neighborhood} value={neighborhood}>{neighborhood}</option>)}</select>
                 </div>
-                <Input aria-label="Apartment, floor, or gate code" value={apartment} onChange={(event) => setApartment(event.target.value)} maxLength={200} placeholder="Apartment, floor, or gate code (optional)" className="mt-3 h-11 rounded-md border-[#dbe3ef] bg-white px-4" />
+                <Input aria-label="Apartment, floor, or gate code" value={apartment} onChange={(event) => setApartment(event.target.value)} maxLength={MAX_APARTMENT_LENGTH} placeholder="Apartment, floor, or gate code (optional)" className="mt-3 h-11 rounded-md border-[#dbe3ef] bg-white px-4" />
               </fieldset>
 
               <fieldset aria-busy={isLoadingSlots}>
                 <legend className={cn(legendClassName, "mb-1")}>4. Pick an arrival time</legend>
                 <p className="mb-4 text-xs text-[#8898aa]">{isLoadingSlots ? "Checking available routes…" : "All times KST · matched against live groomer routes"}</p>
-                <div className={cn("grid gap-5 sm:grid-cols-2", isLoadingSlots && "opacity-50")}>
-                  {slotGroups.map((group) => (
-                    <div key={group.dateKey}>
-                      <p className="mb-2 text-sm font-bold text-[#0a2540]">{group.dateLabel}</p>
-                      <div className="grid grid-cols-2 gap-2">
-                        {group.slots.map((slot) => {
-                          const selected = selectedStartsAt === slot.startsAt;
-                          return (
-                            <button type="button" key={slot.startsAt} aria-pressed={selected} disabled={isLoadingSlots} onClick={() => { setSelectedStartsAt(slot.startsAt); setFormError(""); }} className={cn("rounded-md border px-3 py-3 text-sm font-bold", selected ? "border-[#635bff] bg-[#635bff] text-white" : "border-[#dbe3ef] bg-white text-[#425466]")}>{slot.timeLabel}</button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                  {!isLoadingSlots && slotGroups.length === 0 ? (
-                    <p className="text-sm text-[#53627a]">{slotsError || (selectedNeighborhood ? "No routes are open for this neighborhood in the next week." : "Choose a neighborhood to see open times.")}</p>
-                  ) : null}
-                </div>
+                <SlotPicker
+                  slots={slots}
+                  selectedStartsAt={selectedStartsAt}
+                  onSelect={(startsAt) => { setSelectedStartsAt(startsAt); setFormError(""); }}
+                  isLoading={isLoadingSlots}
+                  emptyMessage={slotsError || (selectedNeighborhood ? "No routes are open for this neighborhood in the next week." : "Choose a neighborhood to see open times.")}
+                />
               </fieldset>
             </div>
 
@@ -258,7 +229,7 @@ export function BookingFlow({
                 <p className="mt-5 text-2xl font-bold tracking-[-0.04em] text-[#0a2540]">{petName || "Your pet"}</p>
                 <p className="mt-1 text-sm text-[#53627a]">{selectedPackage?.name ?? "Choose a service"}</p>
                 <dl className="mt-7 space-y-4 border-y border-[#dbe3ef] py-5 text-sm">
-                  <div className="flex justify-between gap-3"><dt className="text-[#8898aa]">Arrival</dt><dd className="text-right font-semibold text-[#0a2540]">{selectedSlotLabel || "Not selected"}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-[#8898aa]">Arrival</dt><dd className="text-right font-semibold text-[#0a2540]">{formatSeoulDateTime(selectedStartsAt, "Not selected")}</dd></div>
                   <div className="flex justify-between"><dt className="text-[#8898aa]">Duration</dt><dd className="font-semibold text-[#0a2540]">{durationMinutes} min</dd></div>
                   <div className="flex justify-between"><dt className="text-[#8898aa]">Neighborhood</dt><dd className="font-semibold text-[#0a2540]">{selectedNeighborhood || "Not selected"}</dd></div>
                 </dl>

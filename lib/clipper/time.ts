@@ -3,7 +3,7 @@
 const SEOUL_OFFSET_MS = 9 * 60 * 60 * 1000;
 const SEOUL_TIME_ZONE = "Asia/Seoul";
 
-export type SeoulParts = {
+type SeoulParts = {
   /** YYYY-MM-DD in Seoul. */
   dateKey: string;
   /** 0 (Sunday) – 6 (Saturday) in Seoul. */
@@ -27,6 +27,11 @@ export function seoulDate(dateKey: string, time: string): Date {
   return new Date(`${dateKey}T${time}:00+09:00`);
 }
 
+/** 0 (Sunday) – 6 (Saturday) for a Seoul date key. */
+export function weekdayOf(dateKey: string): number {
+  return new Date(`${dateKey}T00:00:00Z`).getUTCDay();
+}
+
 /** Adds whole days to a Seoul date key. */
 export function addDays(dateKey: string, days: number): string {
   const date = new Date(`${dateKey}T00:00:00Z`);
@@ -47,36 +52,30 @@ const longDateFormatter = new Intl.DateTimeFormat("en-US", { timeZone: SEOUL_TIM
 const weekdayMonthDayFormatter = new Intl.DateTimeFormat("en-US", { timeZone: SEOUL_TIME_ZONE, weekday: "long", month: "long", day: "numeric" });
 const timeFormatter = new Intl.DateTimeFormat("en-US", { timeZone: SEOUL_TIME_ZONE, hour: "numeric", minute: "2-digit" });
 
-/** "Fri, Aug 21" */
-export function formatSeoulDay(value: DateInput, fallback = ""): string {
-  const date = toDate(value);
-  return date ? dayFormatter.format(date) : fallback;
+function withFallback(format: (date: Date) => string) {
+  return (value: DateInput, fallback = ""): string => {
+    const date = toDate(value);
+    return date ? format(date) : fallback;
+  };
 }
+
+/** "Fri, Aug 21" */
+export const formatSeoulDay = withFallback((date) => dayFormatter.format(date));
 
 /** "Friday, August 21, 2026" */
-export function formatSeoulLongDate(value: DateInput, fallback = ""): string {
-  const date = toDate(value);
-  return date ? longDateFormatter.format(date) : fallback;
-}
+export const formatSeoulLongDate = withFallback((date) => longDateFormatter.format(date));
 
 /** "Friday, August 21" */
-export function formatSeoulWeekdayDate(value: DateInput, fallback = ""): string {
-  const date = toDate(value);
-  return date ? weekdayMonthDayFormatter.format(date) : fallback;
-}
+export const formatSeoulWeekdayDate = withFallback((date) => weekdayMonthDayFormatter.format(date));
 
 /** "10:00 AM" */
-export function formatSeoulTime(value: DateInput, fallback = ""): string {
-  const date = toDate(value);
-  return date ? timeFormatter.format(date) : fallback;
-}
+export const formatSeoulTime = withFallback((date) => timeFormatter.format(date));
 
 /** "Fri, Aug 21 · 10:00 AM" */
-export function formatSeoulDateTime(value: DateInput, fallback = ""): string {
-  const date = toDate(value);
-  return date ? `${dayFormatter.format(date)} · ${timeFormatter.format(date)}` : fallback;
-}
+export const formatSeoulDateTime = withFallback(
+  (date) => `${dayFormatter.format(date)} · ${timeFormatter.format(date)}`,
+);
 
-export function formatMoney(cents: number): string {
-  return `₩${cents.toLocaleString("ko-KR")}`;
+export function formatMoney(cents: number | null | undefined, fallback = ""): string {
+  return typeof cents === "number" ? `₩${cents.toLocaleString("ko-KR")}` : fallback;
 }

@@ -7,6 +7,7 @@ import {
   Scissors,
   StickyNote,
   UserRound,
+  X,
 } from "lucide-react";
 
 import { formatMoney, formatSeoulLongDate, formatSeoulTime } from "@/lib/clipper/time";
@@ -62,11 +63,6 @@ const statusLabels: Record<string, { label: string; className: string }> = {
   },
 };
 
-function formatPrice(priceCents: number | null | undefined) {
-  if (typeof priceCents !== "number") return "Price to be confirmed";
-  return formatMoney(priceCents);
-}
-
 export function AppointmentCard({ appointment }: AppointmentCardProps) {
   const details = appointment as unknown as DetailsForDisplay;
   const service = details.package ?? details.groomingPackage;
@@ -92,7 +88,7 @@ export function AppointmentCard({ appointment }: AppointmentCardProps) {
             </h2>
           </div>
           <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold ${status.className}`}>
-            <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />
+            {details.status === "cancelled" ? <X aria-hidden="true" className="size-3.5" strokeWidth={3} /> : <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />}
             {status.label}
           </span>
         </div>
@@ -140,7 +136,7 @@ export function AppointmentCard({ appointment }: AppointmentCardProps) {
         </div>
         <div className="border-t border-[#e6ebf1] px-5 py-5 sm:border-l sm:border-t-0 sm:px-8 sm:text-right">
           <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#8898aa]">Total</p>
-          <p className="text-3xl font-bold tracking-[-0.04em] text-[#0a2540]">{formatPrice(details.priceCents)}</p>
+          <p className="text-3xl font-bold tracking-[-0.04em] text-[#0a2540]">{formatMoney(details.priceCents, "Price to be confirmed")}</p>
         </div>
       </div>
 

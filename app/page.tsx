@@ -12,12 +12,15 @@ export default async function Home() {
   // Both queries are independent, so the default slots load alongside the options.
   const [{ packages, neighborhoods }, defaultSlots] = await Promise.all([
     getBookingOptions(),
-    getAvailableSlots(DEFAULT_NEIGHBORHOOD, DEFAULT_PACKAGE_ID),
+    // A slot lookup failure shouldn't take down the page; the form can refetch.
+    getAvailableSlots(DEFAULT_NEIGHBORHOOD, DEFAULT_PACKAGE_ID).catch((error: unknown) => {
+      console.error("Could not load default booking slots", error);
+      return [];
+    }),
   ]);
 
   const hasDefaultPackage = packages.some((pkg) => pkg.id === DEFAULT_PACKAGE_ID);
   const hasDefaultNeighborhood = neighborhoods.includes(DEFAULT_NEIGHBORHOOD);
-  const usesDefaults = hasDefaultPackage && hasDefaultNeighborhood;
 
   return (
     <PrismaticFlowHome
@@ -25,7 +28,8 @@ export default async function Home() {
       neighborhoods={neighborhoods}
       initialPackageId={hasDefaultPackage ? DEFAULT_PACKAGE_ID : (packages[0]?.id ?? "")}
       initialNeighborhood={hasDefaultNeighborhood ? DEFAULT_NEIGHBORHOOD : (neighborhoods[0] ?? "")}
-      initialSlots={usesDefaults ? defaultSlots : []}
+      // getAvailableSlots already returns [] when either default is missing.
+      initialSlots={defaultSlots}
     />
   );
 }
