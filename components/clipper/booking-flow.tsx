@@ -174,7 +174,7 @@ export function BookingFlow({
         <div className="overflow-clip rounded-2xl border border-line bg-surface shadow-[0_32px_90px_rgb(38_46_77/12%)]">
           <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div className="space-y-9 p-5 sm:space-y-10 sm:p-8 lg:p-10">
-              {formError ? <Alert className="border-danger-line bg-danger-soft text-danger-ink"><AlertDescription>{formError}</AlertDescription></Alert> : null}
+              {formError ? <Alert variant="danger"><AlertDescription>{formError}</AlertDescription></Alert> : null}
 
               <fieldset>
                 <legend className={cn(legendClassName, "mb-4")}>1. Who are we grooming?</legend>
@@ -213,7 +213,7 @@ export function BookingFlow({
 
               <fieldset aria-busy={isLoadingSlots}>
                 <legend className={cn(legendClassName, "mb-1")}>4. Pick an arrival time</legend>
-                <p aria-live="polite" className="mb-4 text-xs text-ink-subtle">{isLoadingSlots ? "Checking available routes…" : <>All times KST · matched against live groomer routes<span className="sr-only">. {slots.length === 1 ? "1 open time" : `${slots.length} open times`}.</span></>}</p>
+                <p className="mb-4 text-xs text-ink-subtle">{isLoadingSlots ? "Checking available routes…" : "All times KST · matched against live groomer routes"}</p>
                 <SlotPicker
                   slots={slots}
                   selectedStartsAt={selectedStartsAt}

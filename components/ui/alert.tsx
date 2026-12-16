@@ -11,6 +11,8 @@ const alertVariants = cva(
         default: "bg-background text-foreground",
         destructive:
           "border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive",
+        danger: "border-danger-line bg-danger-soft text-danger-ink",
+        success: "border-success-line bg-success-soft text-success-ink",
       },
     },
     defaultVariants: {
@@ -23,8 +25,8 @@ const Alert = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof alertVariants>
 >(({ className, variant, ...props }, ref) => (
-  // Pass role="status" for confirmations; "alert" interrupts the screen reader.
-  <div ref={ref} role="alert" className={cn(alertVariants({ variant }), className)} {...props} />
+  // "alert" interrupts the screen reader, so a confirmation is a polite "status" instead.
+  <div ref={ref} role={variant === "success" ? "status" : "alert"} className={cn(alertVariants({ variant }), className)} {...props} />
 ));
 Alert.displayName = "Alert";
 

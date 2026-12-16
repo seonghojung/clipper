@@ -184,8 +184,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
   }
 
   const noticeBanner = notice ? (
-    // A confirmation, not an error: announce it politely.
-    <Alert role="status" className="mb-4 border-success-line bg-success-soft text-success-ink"><AlertDescription>{notice}</AlertDescription></Alert>
+    <Alert variant="success" className="mb-4"><AlertDescription>{notice}</AlertDescription></Alert>
   ) : null;
 
   if (state === "cancelled") {
@@ -250,7 +249,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
 
         {panel === "reschedule" ? (
           <div className="space-y-7 border-t border-line-soft px-5 py-6 sm:px-7">
-            {error ? <Alert className="border-danger-line bg-danger-soft text-danger-ink"><AlertDescription>{error}</AlertDescription></Alert> : null}
+            {error ? <Alert variant="danger"><AlertDescription>{error}</AlertDescription></Alert> : null}
 
             <fieldset>
               <legend className="mb-3 font-bold text-ink">Service</legend>
@@ -278,7 +277,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
 
             <fieldset aria-busy={loadingSlots}>
               <legend className="mb-1 font-bold text-ink">New arrival time</legend>
-              <p aria-live="polite" className="mb-4 text-xs text-ink-subtle">{loadingSlots ? "Checking available routes…" : <>All times KST · currently {formatSeoulDateTime(startsAt)}<span className="sr-only">. {slots.length === 1 ? "1 open time" : `${slots.length} open times`}.</span></>}</p>
+              <p className="mb-4 text-xs text-ink-subtle">{loadingSlots ? "Checking available routes…" : `All times KST · currently ${formatSeoulDateTime(startsAt)}`}</p>
               <SlotPicker
                 slots={slots}
                 selectedStartsAt={selectedStartsAt}
@@ -307,7 +306,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
 
         {panel === "cancel" ? (
           <div className="space-y-5 border-t border-line-soft px-5 py-6 sm:px-7">
-            {error ? <Alert className="border-danger-line bg-danger-soft text-danger-ink"><AlertDescription>{error}</AlertDescription></Alert> : null}
+            {error ? <Alert variant="danger"><AlertDescription>{error}</AlertDescription></Alert> : null}
             <div>
               <p className="font-bold text-ink">Cancel your {formatSeoulDateTime(startsAt)} visit?</p>
               <p className="mt-1">This can’t be undone. Your time slot will be released to other customers right away.</p>

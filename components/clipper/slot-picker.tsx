@@ -51,6 +51,8 @@ export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, empty
 
   return (
     <div className={cn(isLoading && "opacity-50")}>
+      {/* The one live region for slot results: empty while loading, then the count or the empty message. */}
+      <p role="status" className="sr-only">{isLoading ? "" : slots.length === 0 ? emptyMessage : slots.length === 1 ? "1 open time" : `${slots.length} open times`}</p>
       {/* contain:inline-size keeps the strip from widening its parent (fieldsets size to min-content). */}
       {slotGroups.length > 1 ? (
         <div role="tablist" aria-label="Day" className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 [contain:inline-size] sm:hidden">
