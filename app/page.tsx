@@ -13,10 +13,10 @@ export default async function Home() {
   // Both queries are independent, so the default slots load alongside the options.
   const [{ packages, neighborhoods }, defaultSlots] = await Promise.all([
     getBookingOptions(),
-    // A slot lookup failure shouldn't take down the page; the form can refetch.
+    // A slot lookup failure shouldn't take down the page: null tells the form to offer a retry.
     getAvailableSlots(DEFAULT_NEIGHBORHOOD, DEFAULT_PACKAGE_ID).catch((error: unknown) => {
       logError("Could not load default booking slots", error);
-      return [];
+      return null;
     }),
   ]);
 
@@ -30,7 +30,8 @@ export default async function Home() {
       initialPackageId={hasDefaultPackage ? DEFAULT_PACKAGE_ID : (packages[0]?.id ?? "")}
       initialNeighborhood={hasDefaultNeighborhood ? DEFAULT_NEIGHBORHOOD : (neighborhoods[0] ?? "")}
       // getAvailableSlots already returns [] when either default is missing.
-      initialSlots={defaultSlots}
+      initialSlots={defaultSlots ?? []}
+      initialSlotsError={defaultSlots === null}
     />
   );
 }
