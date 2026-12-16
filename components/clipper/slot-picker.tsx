@@ -43,6 +43,7 @@ type SlotPickerProps = {
 export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, emptyMessage }: SlotPickerProps) {
   const slotGroups = useMemo(() => groupSlotsBySeoulDay(slots), [slots]);
   const [activeDay, setActiveDay] = useState<string | null>(null);
+  const hasDayStrip = slotGroups.length > 1;
 
   // Derived during render: the tapped day if it still has slots, else the selected slot's day, else the first.
   const selectedDay = selectedStartsAt ? seoulParts(new Date(selectedStartsAt)).dateKey : null;
@@ -52,16 +53,17 @@ export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, empty
   return (
     <div className={cn(isLoading && "opacity-50")}>
       {/* contain:inline-size keeps the strip from widening its parent (fieldsets size to min-content). */}
-      {slotGroups.length > 1 ? (
-        <div role="tablist" aria-label="Day" className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 [contain:inline-size] sm:hidden">
+      {/* The strip only filters which day is shown, so it is a group of toggle buttons, not tabs. */}
+      {hasDayStrip ? (
+        <div role="group" aria-label="Day" className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 [contain:inline-size] sm:hidden">
           {slotGroups.map((group) => {
             const active = group.dateKey === visibleDay;
             const [weekday, monthDay] = group.dateLabel.split(", ");
             return (
-              <button type="button" role="tab" key={group.dateKey} aria-selected={active} disabled={isLoading} onClick={() => setActiveDay(group.dateKey)} className={cn("relative flex min-w-[4.25rem] shrink-0 flex-col items-center rounded-lg border px-3 py-2 text-xs font-bold", active ? "border-navy bg-navy text-white" : "border-line bg-surface text-ink-body")}>
+              <button type="button" key={group.dateKey} aria-pressed={active} disabled={isLoading} onClick={() => setActiveDay(group.dateKey)} className={cn("relative flex min-w-[4.25rem] shrink-0 flex-col items-center rounded-lg border px-3 py-2 text-xs font-bold", active ? "border-navy bg-navy text-white" : "border-line bg-surface text-ink-body")}>
                 <span className={active ? "text-[#adbdcc]" : "text-ink-subtle"}>{weekday}</span>
                 <span className="mt-0.5 text-sm">{monthDay}</span>
-                {group.dateKey === selectedDay ? <span aria-label="has your selected time" className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-brand" /> : null}
+                {group.dateKey === selectedDay ? <><span aria-hidden="true" className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-brand" /><span className="sr-only">, has your selected time</span></> : null}
               </button>
             );
           })}
@@ -71,7 +73,7 @@ export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, empty
       <div className="grid gap-5 sm:grid-cols-2">
         {slotGroups.map((group) => (
           <div key={group.dateKey} className={cn(group.dateKey !== visibleDay && "hidden sm:block")}>
-            <p className={cn("mb-2 text-sm font-bold text-ink", slotGroups.length > 1 && "sr-only sm:not-sr-only")}>{group.dateLabel}</p>
+            <p className={cn("mb-2 text-sm font-bold text-ink", hasDayStrip && "sr-only sm:not-sr-only")}>{group.dateLabel}</p>
             <div className="grid grid-cols-2 gap-2 min-[360px]:grid-cols-3 sm:grid-cols-2">
               {group.slots.map((slot) => {
                 const selected = selectedStartsAt === slot.startsAt;
