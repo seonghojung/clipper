@@ -258,7 +258,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
                   const selected = selectedPackageId === pkg.id;
                   const current = pkg.id === packageId;
                   return (
-                    <button type="button" key={pkg.id} aria-pressed={selected} onClick={() => handlePackageChange(pkg.id)} className={cn("grid w-full grid-cols-[1fr_auto] items-center gap-5 rounded-md px-2 py-4 text-left", selected ? "bg-brand-soft/60" : "hover:bg-canvas")}>
+                    <button type="button" key={pkg.id} aria-pressed={selected} onClick={() => handlePackageChange(pkg.id)} className={cn("grid w-full grid-cols-[1fr_auto] items-center gap-5 rounded-md px-2 py-4 text-left", selected ? "bg-brand-soft ring-1 ring-inset ring-brand" : "hover:bg-canvas")}>
                       <span className="flex items-center gap-2 font-bold text-ink">
                         <span className={cn("size-2 rounded-full", selected ? "bg-brand" : "bg-line")} />
                         {pkg.name}

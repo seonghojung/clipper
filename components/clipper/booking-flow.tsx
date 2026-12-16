@@ -190,7 +190,7 @@ export function BookingFlow({
                   {packages.map((pkg) => {
                     const selected = selectedPackageId === pkg.id;
                     return (
-                      <button type="button" key={pkg.id} aria-pressed={selected} onClick={() => handlePackageChange(pkg.id)} className={cn("grid w-full grid-cols-[1fr_auto] items-center gap-4 rounded-md px-2 py-4 text-left sm:gap-5 sm:py-5", selected ? "bg-brand-soft/60" : "hover:bg-canvas")}>
+                      <button type="button" key={pkg.id} aria-pressed={selected} onClick={() => handlePackageChange(pkg.id)} className={cn("grid w-full grid-cols-[1fr_auto] items-center gap-4 rounded-md px-2 py-4 text-left sm:gap-5 sm:py-5", selected ? "bg-brand-soft ring-1 ring-inset ring-brand" : "hover:bg-canvas")}>
                         <span>
                           <span className="flex items-center gap-2 font-bold text-ink"><span className={cn("size-2 rounded-full", selected ? "bg-brand" : "bg-line")} />{pkg.name}</span>
                           <span className="mt-1 block pl-4 text-xs leading-5 text-ink-subtle">{pkg.description}</span>
