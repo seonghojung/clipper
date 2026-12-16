@@ -10,12 +10,13 @@ import { canCustomerModify, getAppointmentByReference, getBookingOptions } from 
 
 type AppointmentPageProps = {
   params: Promise<{ reference: string }>;
+  searchParams: Promise<{ new?: string }>;
 };
 
 export const dynamic = "force-dynamic";
 
-export default async function AppointmentPage({ params }: AppointmentPageProps) {
-  const { reference } = await params;
+export default async function AppointmentPage({ params, searchParams }: AppointmentPageProps) {
+  const [{ reference }, { new: justBooked }] = await Promise.all([params, searchParams]);
   const [appointment, { packages }] = await Promise.all([
     getAppointmentByReference(reference),
     getBookingOptions(),
@@ -50,7 +51,7 @@ export default async function AppointmentPage({ params }: AppointmentPageProps) 
           <Link href="/appointments" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-ink-muted transition-colors hover:text-brand-ink">
             <ArrowLeft aria-hidden="true" className="size-4" /> All appointments
           </Link>
-          <BookingConfirmation appointment={appointment} />
+          <BookingConfirmation appointment={appointment} justBooked={justBooked === "1"} />
 
           <div className="mt-7">
             <AppointmentCard appointment={appointment} />

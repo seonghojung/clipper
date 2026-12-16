@@ -152,7 +152,8 @@ export function BookingFlow({
       const data = (await response.json()) as { reference?: string };
       if (!data.reference) throw new Error("Booking reference missing");
       // Stay in the "submitting" state until the confirmation page renders.
-      router.push(`/appointments/${encodeURIComponent(data.reference)}`);
+      // ?new=1 lets the confirmation page say "booked just now" and stress saving the reference.
+      router.push(`/appointments/${encodeURIComponent(data.reference)}?new=1`);
     } catch {
       setSubmitting(false);
       setFormError("We couldn’t save that visit. Please check your details and try again.");
