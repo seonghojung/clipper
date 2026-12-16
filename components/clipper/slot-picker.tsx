@@ -59,7 +59,7 @@ export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, empty
             const [weekday, monthDay] = group.dateLabel.split(", ");
             return (
               <button type="button" role="tab" key={group.dateKey} aria-selected={active} disabled={isLoading} onClick={() => setActiveDay(group.dateKey)} className={cn("relative flex min-w-[4.25rem] shrink-0 flex-col items-center rounded-lg border px-3 py-2 text-xs font-bold", active ? "border-navy bg-navy text-white" : "border-line bg-surface text-ink-body")}>
-                <span className={active ? "text-[#adbdcc]" : "text-ink-subtle"}>{weekday}</span>
+                <span className={active ? "text-on-navy-muted" : "text-ink-subtle"}>{weekday}</span>
                 <span className="mt-0.5 text-sm">{monthDay}</span>
                 {group.dateKey === selectedDay ? <span aria-label="has your selected time" className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-brand" /> : null}
               </button>
