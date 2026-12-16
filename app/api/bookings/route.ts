@@ -130,17 +130,14 @@ async function createBooking(request: Request): Promise<Response> {
       ? input.apartment.trim().slice(0, MAX_APARTMENT_LENGTH)
       : "";
 
-  const tooLong = (
-    [
-      ["petName", petName, MAX_PET_NAME_LENGTH],
-      ["petBreed", petBreed, MAX_PET_BREED_LENGTH],
-      ["address", address, MAX_ADDRESS_LENGTH],
-    ] as const
-  ).find(([, value, max]) => value.length > max);
+  const tooLong = [
+    { field: "petName", value: petName, max: MAX_PET_NAME_LENGTH },
+    { field: "petBreed", value: petBreed, max: MAX_PET_BREED_LENGTH },
+    { field: "address", value: address, max: MAX_ADDRESS_LENGTH },
+  ].find(({ value, max }) => value.length > max);
   if (tooLong) {
-    const [field, , max] = tooLong;
     return Response.json(
-      { ok: false, error: `${field} must be at most ${max} characters.` },
+      { ok: false, error: `${tooLong.field} must be at most ${tooLong.max} characters.` },
       { status: 400 },
     );
   }
