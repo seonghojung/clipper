@@ -6,6 +6,7 @@ const SEOUL_TIME_ZONE = "Asia/Seoul";
 type SeoulParts = {
   /** YYYY-MM-DD in Seoul. */
   dateKey: string;
+  year: number;
   /** 0 (Sunday) – 6 (Saturday) in Seoul. */
   weekday: number;
   /** HH:mm in Seoul. */
@@ -17,6 +18,7 @@ export function seoulParts(date: Date): SeoulParts {
   const iso = shifted.toISOString();
   return {
     dateKey: iso.slice(0, 10),
+    year: shifted.getUTCFullYear(),
     weekday: shifted.getUTCDay(),
     time: iso.slice(11, 16),
   };
@@ -53,14 +55,17 @@ const LOCALE = "en-US";
 const seoul = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(LOCALE, { timeZone: SEOUL_TIME_ZONE, ...options });
 
-const dayFormatter = seoul({ weekday: "short", month: "short", day: "numeric" });
+const DAY_OPTIONS = { weekday: "short", month: "short", day: "numeric" } as const;
+const TIME_OPTIONS = { hour: "numeric", minute: "2-digit" } as const;
+
+const dayFormatter = seoul(DAY_OPTIONS);
 const weekdayShortFormatter = seoul({ weekday: "short" });
 const monthDayFormatter = seoul({ month: "short", day: "numeric" });
 const longDateFormatter = seoul({ weekday: "long", month: "long", day: "numeric", year: "numeric" });
 const weekdayMonthDayFormatter = seoul({ weekday: "long", month: "long", day: "numeric" });
-const timeFormatter = seoul({ hour: "numeric", minute: "2-digit" });
-const dateTimeFormatter = seoul({ weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-const dateTimeWithYearFormatter = seoul({ weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+const timeFormatter = seoul(TIME_OPTIONS);
+const dateTimeFormatter = seoul({ ...DAY_OPTIONS, ...TIME_OPTIONS });
+const dateTimeWithYearFormatter = seoul({ ...DAY_OPTIONS, year: "numeric", ...TIME_OPTIONS });
 
 function withFallback(format: (date: Date) => string) {
   return (value: DateInput, fallback = ""): string => {
@@ -89,7 +94,7 @@ export const formatSeoulTime = withFallback((date) => timeFormatter.format(date)
 
 /** "Fri, Aug 21, 10:00 AM"; the year is added when it isn't the current Seoul year. */
 export const formatSeoulDateTime = withFallback((date) => {
-  const sameYear = seoulParts(date).dateKey.slice(0, 4) === seoulParts(new Date()).dateKey.slice(0, 4);
+  const sameYear = seoulParts(date).year === seoulParts(new Date()).year;
   return (sameYear ? dateTimeFormatter : dateTimeWithYearFormatter).format(date);
 });
 
@@ -100,7 +105,7 @@ export function formatSeoulTimeRange(start: DateInput, end: DateInput, fallback 
   return startDate && endDate ? timeFormatter.formatRange(startDate, endDate) : fallback;
 }
 
-const moneyFormatter = new Intl.NumberFormat("ko-KR", { style: "currency", currency: "KRW" });
+const moneyFormatter = new Intl.NumberFormat(LOCALE, { style: "currency", currency: "KRW" });
 
 /**
  * "₩95,000". Despite the `priceCents` name used across the schema, amounts are whole won: KRW has
