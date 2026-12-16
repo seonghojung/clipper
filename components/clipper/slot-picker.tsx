@@ -6,6 +6,8 @@ import { formatSeoulDay, formatSeoulTime, seoulParts } from "@/lib/clipper/time"
 import type { AvailableSlot } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
 
+import { RadioCard } from "./radio-card";
+
 type SlotGroup = {
   dateKey: string;
   dateLabel: string;
@@ -79,10 +81,9 @@ export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, empty
               {group.slots.map((slot) => {
                 const selected = selectedStartsAt === slot.startsAt;
                 return (
-                  <label key={slot.startsAt} className={cn("relative cursor-pointer rounded-md border px-2 py-3 text-center text-sm font-bold sm:px-3 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand has-[:focus-visible]:ring-offset-2", selected ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink-body", isLoading && "cursor-default")}>
-                    <input type="radio" name={radioName} value={slot.startsAt} checked={selected} disabled={isLoading} onChange={() => onSelect(slot.startsAt)} className="sr-only" />
+                  <RadioCard key={slot.startsAt} name={radioName} value={slot.startsAt} checked={selected} disabled={isLoading} onSelect={() => onSelect(slot.startsAt)} className={cn("border px-2 py-3 text-center text-sm font-bold sm:px-3", selected ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink-body")}>
                     {slot.timeLabel}
-                  </label>
+                  </RadioCard>
                 );
               })}
             </div>

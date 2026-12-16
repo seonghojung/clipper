@@ -13,6 +13,7 @@ import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
 
+import { RadioCard } from "./radio-card";
 import { SlotPicker } from "./slot-picker";
 
 export type BookingFlowData = {
@@ -191,14 +192,13 @@ export function BookingFlow({
                   {packages.map((pkg) => {
                     const selected = selectedPackageId === pkg.id;
                     return (
-                      <label key={pkg.id} className={cn("relative grid w-full cursor-pointer grid-cols-[1fr_auto] items-center gap-4 rounded-md px-1 py-4 text-left sm:gap-5 sm:py-5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand", selected ? "" : "opacity-70 hover:opacity-100")}>
-                        <input type="radio" name={packageRadioName} value={pkg.id} checked={selected} onChange={() => handlePackageChange(pkg.id)} className="sr-only" />
+                      <RadioCard key={pkg.id} name={packageRadioName} value={pkg.id} checked={selected} onSelect={() => handlePackageChange(pkg.id)} className={cn("grid grid-cols-[1fr_auto] items-center gap-4 px-1 py-4 sm:gap-5 sm:py-5", selected ? "" : "opacity-70 hover:opacity-100")}>
                         <span>
                           <span className="flex items-center gap-2 font-bold text-ink"><span className={cn("size-2 rounded-full", selected ? "bg-brand" : "bg-line")} />{pkg.name}</span>
                           <span className="mt-1 block pl-4 text-xs leading-5 text-ink-subtle">{pkg.description}</span>
                         </span>
                         <span className="text-right"><span className="block font-bold text-ink">{formatMoney(pkg.priceCents)}</span><span className="text-xs text-ink-subtle">{pkg.durationMinutes} min</span></span>
-                      </label>
+                      </RadioCard>
                     );
                   })}
                 </div>

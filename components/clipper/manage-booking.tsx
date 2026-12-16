@@ -15,6 +15,7 @@ import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 import type { AvailableSlot, GroomingPackage } from "@/lib/clipper/types";
 import { cn } from "@/lib/utils";
 
+import { RadioCard } from "./radio-card";
 import { SlotPicker } from "./slot-picker";
 
 export type ManageBookingProps = {
@@ -259,8 +260,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
                   const selected = selectedPackageId === pkg.id;
                   const current = pkg.id === packageId;
                   return (
-                    <label key={pkg.id} className={cn("relative grid w-full cursor-pointer grid-cols-[1fr_auto] items-center gap-5 rounded-md px-1 py-4 text-left has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand", selected ? "" : "opacity-70 hover:opacity-100")}>
-                      <input type="radio" name={packageRadioName} value={pkg.id} checked={selected} onChange={() => handlePackageChange(pkg.id)} className="sr-only" />
+                    <RadioCard key={pkg.id} name={packageRadioName} value={pkg.id} checked={selected} onSelect={() => handlePackageChange(pkg.id)} className={cn("grid grid-cols-[1fr_auto] items-center gap-5 px-1 py-4", selected ? "" : "opacity-70 hover:opacity-100")}>
                       <span className="flex items-center gap-2 font-bold text-ink">
                         <span className={cn("size-2 rounded-full", selected ? "bg-brand" : "bg-line")} />
                         {pkg.name}
@@ -271,7 +271,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
                         <span className="block text-sm font-bold text-ink">{formatMoney(current ? priceCents : pkg.priceCents)}</span>
                         {pkg.durationMinutes} min
                       </span>
-                    </label>
+                    </RadioCard>
                   );
                 })}
               </div>
