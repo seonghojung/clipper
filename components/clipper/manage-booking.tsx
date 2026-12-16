@@ -63,6 +63,8 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
   const packageChanged = selectedPackageId !== packageId;
   const timeChanged = Boolean(selectedStartsAt) && selectedStartsAt !== startsAt;
   const newPriceCents = packageChanged ? (selectedPackage?.priceCents ?? priceCents) : priceCents;
+  // The booked time doesn't fit the newly chosen service, so loadSlots cleared it: say why.
+  const currentTimeDropped = !loadingSlots && slots.length > 0 && !selectedStartsAt && !slots.some((slot) => slot.startsAt === startsAt);
 
   async function loadSlots(forPackageId: string) {
     slotsRequest.current?.abort();
@@ -92,6 +94,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
 
   function openPanel(next: Panel) {
     setError("");
+    setPetName("");
     setNotice("");
     setPanel(next);
     if (next === "reschedule") {
@@ -112,6 +115,15 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
     if (nextPackageId === selectedPackageId) return;
     setSelectedPackageId(nextPackageId);
     void loadSlots(nextPackageId);
+  }
+
+  /** What changed, in one sentence: the new time, the new service and price, or both. */
+  function rescheduleNotice(): string {
+    const when = formatSeoulDateTime(selectedStartsAt);
+    const service = `${selectedPackage?.name ?? "your new service"} (${formatMoney(newPriceCents)})`;
+    if (packageChanged && timeChanged) return `Your visit is now ${service} on ${when}.`;
+    if (packageChanged) return `Your visit is now ${service}, at the same time.`;
+    return `Your visit is now ${when}.`;
   }
 
   async function submitReschedule() {
@@ -143,7 +155,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
 
       setPanel("none");
       setPetName("");
-      setNotice(`Your visit is now ${formatSeoulDateTime(selectedStartsAt)}.`);
+      setNotice(rescheduleNotice());
       router.refresh();
     } catch {
       setError("We couldn’t change that visit. Please try again.");
@@ -278,6 +290,11 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
             <fieldset aria-busy={loadingSlots}>
               <legend className="mb-1 font-bold text-ink">New arrival time</legend>
               <p className="mb-4 text-xs text-ink-subtle">{loadingSlots ? "Checking available routes…" : `All times KST · currently ${formatSeoulDateTime(startsAt)}`}</p>
+              {currentTimeDropped ? (
+                <p className="mb-4 rounded-md border border-warn-line bg-warn-soft px-4 py-3 text-sm text-warn-ink">
+                  Your current time ({formatSeoulDateTime(startsAt)}) doesn&apos;t fit {selectedPackage?.name ?? "this service"}. Pick a new time below.
+                </p>
+              ) : null}
               <SlotPicker
                 slots={slots}
                 selectedStartsAt={selectedStartsAt}
