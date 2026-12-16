@@ -3,8 +3,12 @@ import { Check, Heart, Sparkles, X } from "lucide-react";
 import { formatSeoulWeekdayDate } from "@/lib/clipper/time";
 import type { AppointmentDetails } from "@/lib/clipper/types";
 
+import { BookingReference } from "./booking-reference";
+
 type BookingConfirmationProps = {
   appointment: AppointmentDetails;
+  /** Arrived straight from the booking form (`?new=1`), not from a saved link. */
+  justBooked?: boolean;
 };
 
 type ConfirmationDetails = {
@@ -22,7 +26,7 @@ const statusLabels: Record<string, string> = {
   pending: "Pending",
 };
 
-export function BookingConfirmation({ appointment }: BookingConfirmationProps) {
+export function BookingConfirmation({ appointment, justBooked = false }: BookingConfirmationProps) {
   const details = appointment as unknown as ConfirmationDetails;
   const petName = details.pet?.name ?? "your pet";
   const status = statusLabels[details.status ?? ""] ?? "Booked";
@@ -36,7 +40,7 @@ export function BookingConfirmation({ appointment }: BookingConfirmationProps) {
           {cancelled ? <X aria-hidden="true" className="size-6" strokeWidth={3} /> : <Check aria-hidden="true" className="size-6" strokeWidth={3} />}
         </div>
         <p className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#80e9ff]">
-          <Sparkles aria-hidden="true" className="size-3.5" /> {status}
+          <Sparkles aria-hidden="true" className="size-3.5" /> {justBooked && !cancelled ? "Booked just now" : status}
         </p>
         <h1 className="max-w-lg text-4xl font-bold leading-[0.98] tracking-[-0.055em] sm:text-6xl">
           {cancelled ? `${petName}'s visit is cancelled.` : `${petName} is on the books.`}
@@ -46,10 +50,15 @@ export function BookingConfirmation({ appointment }: BookingConfirmationProps) {
             ? `Your visit on ${visitDay} won't go ahead. We hope to see you again soon.`
             : `We'll see you on ${visitDay}. Your groomer will bring the good towels—and a little extra patience.`}
         </p>
-        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[#d6e2ec]">
-          <span className="inline-flex items-center gap-2"><Heart aria-hidden="true" className="size-4 fill-current" /> Made for good pets</span>
-          <span className="font-mono text-xs tracking-[0.14em] text-[#80e9ff]">{details.reference ?? details.bookingReference ?? "CLP—"}</span>
+        <div className="mt-8 rounded-xl bg-white/10 px-4 py-4 sm:px-5">
+          <BookingReference reference={appointment.reference} />
+          {cancelled ? null : (
+            <p className={`mt-3 text-sm leading-6 ${justBooked ? "font-semibold text-white" : "text-[#d6e2ec]"}`}>
+              Save this reference. You&apos;ll need it and {petName}&apos;s name to change or cancel the visit online.
+            </p>
+          )}
         </div>
+        <p className="mt-6 inline-flex items-center gap-2 text-sm text-[#d6e2ec]"><Heart aria-hidden="true" className="size-4 fill-current" /> Made for good pets</p>
       </div>
     </section>
   );
