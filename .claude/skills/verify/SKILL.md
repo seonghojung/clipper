@@ -11,7 +11,7 @@ description: How to run and drive Clipper's booking flow to verify a change at r
 
 ## Drive (browser)
 - `/` → "Find a time" scrolls to `#book-prism`. Form is prefilled (Luna, Miniature Poodle, Full Groom, Itaewon), so pick a slot and click "Confirm visit →".
-- Success redirects to `/appointments/CLP-XXXXXX`. `/appointments` lists all bookings with an "N upcoming" count.
+- Success redirects to `/appointments/CLP-XXXXXX`. `/appointments` is a lookup form: booking reference + pet name → that booking's page (`POST /api/bookings/lookup`; wrong name or unknown reference → 404).
 - After booking, reload `/#book-prism`: slots overlapping the booked one for that groomer should disappear.
 
 ## Drive (API)

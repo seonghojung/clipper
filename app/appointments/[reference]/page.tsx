@@ -48,7 +48,7 @@ export default async function AppointmentPage({ params }: AppointmentPageProps) 
 
         <div className="relative mx-auto max-w-4xl pt-8 sm:pt-14">
           <Link href="/appointments" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-ink-muted transition-colors hover:text-brand-ink">
-            <ArrowLeft aria-hidden="true" className="size-4" /> All appointments
+            <ArrowLeft aria-hidden="true" className="size-4" /> Find another booking
           </Link>
           <BookingConfirmation appointment={appointment} />
 

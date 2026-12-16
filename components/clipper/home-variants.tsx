@@ -9,7 +9,7 @@ export function PrismaticFlowHome(bookingData: BookingFlowData) {
         <div aria-hidden="true" className="absolute -right-[22rem] -top-[34rem] -z-10 h-[70rem] w-[65rem] rotate-[28deg] bg-[linear-gradient(135deg,#ffdb80_4%,#ff8f70_28%,#d783ff_52%,#7a73ff_72%,#68d5ff_92%)] opacity-90 blur-[2px] dark:opacity-30" />
         <header className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-5 sm:px-8 sm:py-6 lg:px-12">
           <a href="#" className="shrink-0 text-2xl font-black tracking-[-0.07em]">clipper</a>
-          <nav className="flex items-center gap-1 sm:gap-4"><ThemeToggle /><a href="/appointments" className="whitespace-nowrap px-2 py-2.5 text-sm font-semibold text-ink hover:text-brand-ink">Appointments</a><a href="#book-prism" className="whitespace-nowrap rounded-full bg-brand px-4 py-2.5 text-sm font-bold !text-white shadow-[0_6px_18px_rgba(99,91,255,.25)] hover:bg-navy sm:px-5">Book<span className="hidden min-[360px]:inline"> a visit</span> ›</a></nav>
+          <nav className="flex items-center gap-1 sm:gap-4"><ThemeToggle /><a href="/appointments" className="whitespace-nowrap px-2 py-2.5 text-sm font-semibold text-ink hover:text-brand-ink">My booking</a><a href="#book-prism" className="whitespace-nowrap rounded-full bg-brand px-4 py-2.5 text-sm font-bold !text-white shadow-[0_6px_18px_rgba(99,91,255,.25)] hover:bg-navy sm:px-5">Book<span className="hidden min-[360px]:inline"> a visit</span> ›</a></nav>
         </header>
 
         <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-10 sm:px-8 sm:pb-24 sm:pt-16 lg:min-h-[44rem] lg:grid-cols-[1.08fr_0.92fr] lg:px-12 lg:pb-32 lg:pt-24">
