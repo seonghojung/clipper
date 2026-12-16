@@ -1,8 +1,8 @@
 import { BookingFlow, type BookingFlowData } from "@/components/clipper/booking-flow";
 import { SiteFooter, SiteHeader } from "@/components/clipper/site-header";
-import { BOOKING_SECTION_ID } from "@/lib/clipper/constants";
+import { BOOKING_HREF } from "@/lib/clipper/constants";
 
-// Server component: only BookingFlow ships JavaScript to the browser.
+// Server component: BookingFlow and the header links are the only client code here.
 export function PrismaticFlowHome(bookingData: BookingFlowData) {
   return (
     <main className="min-h-screen overflow-x-clip bg-canvas text-ink">
@@ -14,7 +14,7 @@ export function PrismaticFlowHome(bookingData: BookingFlowData) {
           <div className="relative z-10">
             <h1 className="max-w-4xl text-[clamp(2.75rem,calc(1.75rem+5.5vw),7.2rem)] font-bold leading-[0.93] tracking-[-0.065em]">A calmer way to care for your favorite pet.</h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-ink-body sm:mt-7 sm:text-lg sm:leading-8">Clipper coordinates trusted groomers, neighborhood routes, and your pet’s routine—so a full salon arrives at your door exactly when you need it.</p>
-            <div className="mt-9"><a href={`#${BOOKING_SECTION_ID}`} className="inline-flex rounded-full bg-navy px-6 py-3 text-sm font-bold !text-white hover:bg-brand">Find a time ›</a></div>
+            <div className="mt-9"><a href={BOOKING_HREF} className="inline-flex rounded-full bg-navy px-6 py-3 text-sm font-bold !text-white hover:bg-brand">Find a time ›</a></div>
           </div>
           <div className="relative mx-auto w-full max-w-md sm:max-w-lg lg:min-h-[38rem] lg:max-w-none">
             <div className="relative w-[94%] rounded-2xl bg-surface/95 p-5 pb-12 shadow-[0_30px_80px_rgba(50,50,93,.24)] ring-1 ring-ink/5 sm:p-6 sm:pb-12 lg:absolute lg:left-[4%] lg:top-[8%] lg:w-[84%] lg:pb-6">

@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 import { ThemeToggle } from "@/components/clipper/theme-toggle";
-import { BOOKING_SECTION_ID } from "@/lib/clipper/constants";
+import { BOOKING_HREF } from "@/lib/clipper/constants";
 import { cn } from "@/lib/utils";
 
 /** The one header every page shares. `className` sets the page's width and side padding. */
@@ -12,8 +12,9 @@ export function SiteHeader({ className }: { className?: string }) {
       <Link href="/" className="shrink-0 text-2xl font-black tracking-[-0.07em] text-ink">clipper</Link>
       <nav aria-label="Main" className="flex items-center gap-1 sm:gap-4">
         <ThemeToggle />
-        <Link href="/appointments" className="whitespace-nowrap px-2 py-2.5 text-sm font-semibold text-ink hover:text-brand-ink">Appointments</Link>
-        <Link href={`/#${BOOKING_SECTION_ID}`} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-brand px-4 py-2.5 text-sm font-bold !text-white shadow-[0_6px_18px_rgba(99,91,255,.25)] hover:bg-navy sm:px-5">
+        {/* No prefetch: the header is on every page, and /appointments loads every booking from D1. */}
+        <Link href="/appointments" prefetch={false} className="whitespace-nowrap px-2 py-2.5 text-sm font-semibold text-ink hover:text-brand-ink">Appointments</Link>
+        <Link href={BOOKING_HREF} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-brand px-4 py-2.5 text-sm font-bold !text-white shadow-[0_6px_18px_rgba(99,91,255,.25)] hover:bg-navy sm:px-5">
           Book<span className="hidden min-[360px]:inline"> a visit</span> <ArrowUpRight aria-hidden="true" className="size-4" />
         </Link>
       </nav>

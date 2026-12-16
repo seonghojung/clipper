@@ -1,7 +1,7 @@
 import { ArrowLeft, SearchX } from "lucide-react";
 import Link from "next/link";
 
-import { BOOKING_SECTION_ID } from "@/lib/clipper/constants";
+import { BOOKING_HREF } from "@/lib/clipper/constants";
 
 export default function AppointmentNotFound() {
   return (
@@ -13,7 +13,7 @@ export default function AppointmentNotFound() {
         <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-clay">That link wandered off</p>
         <h1 className="mt-3 font-serif text-4xl tracking-[-0.05em]">We can&apos;t find that visit.</h1>
         <p className="mt-4 text-sm leading-6 text-sand-muted">Check the booking reference and try again, or start a fresh Clipper booking.</p>
-        <Link href={`/#${BOOKING_SECTION_ID}`} className="mt-7 inline-flex items-center gap-2 rounded-full bg-sand-ink px-5 py-3 text-sm font-bold text-sand-surface transition-transform hover:-translate-y-0.5">
+        <Link href={BOOKING_HREF} className="mt-7 inline-flex items-center gap-2 rounded-full bg-sand-ink px-5 py-3 text-sm font-bold text-sand-surface transition-transform hover:-translate-y-0.5">
           <ArrowLeft aria-hidden="true" className="size-4" /> Back to booking
         </Link>
       </section>

@@ -44,13 +44,12 @@ const BREEDS = [
 const legendClassName = "text-lg font-bold tracking-[-0.025em] text-ink";
 
 export function BookingFlow({
-  sectionId = BOOKING_SECTION_ID,
   packages,
   neighborhoods,
   initialPackageId,
   initialNeighborhood,
   initialSlots,
-}: BookingFlowData & { sectionId?: string }) {
+}: BookingFlowData) {
   const router = useRouter();
   const [petName, setPetName] = useState("Luna");
   const [petBreed, setPetBreed] = useState("Miniature Poodle");
@@ -160,7 +159,7 @@ export function BookingFlow({
   }
 
   return (
-    <section id={sectionId} className="clipper-booking clipper-booking--prism scroll-mt-5">
+    <section id={BOOKING_SECTION_ID} className="clipper-booking clipper-booking--prism scroll-mt-5">
       <div className="mx-auto max-w-7xl px-5 pb-24 sm:px-8 lg:px-12">
         <div className="mb-8 max-w-3xl pt-2 sm:mb-10">
           <p className="text-sm font-bold text-brand-ink">Book a Clipper visit</p>
