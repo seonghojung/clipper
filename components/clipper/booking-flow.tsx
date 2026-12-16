@@ -52,11 +52,11 @@ export function BookingFlow({
   initialSlots,
 }: BookingFlowData & { sectionId?: string }) {
   const router = useRouter();
-  const [petName, setPetName] = useState("Luna");
-  const [petBreed, setPetBreed] = useState("Miniature Poodle");
+  const [petName, setPetName] = useState("");
+  const [petBreed, setPetBreed] = useState("");
   const [selectedPackageId, setSelectedPackageId] = useState(initialPackageId);
   const [selectedNeighborhood, setSelectedNeighborhood] = useState(initialNeighborhood);
-  const [address, setAddress] = useState("42 Itaewon-ro 27ga-gil");
+  const [address, setAddress] = useState("");
   const [apartment, setApartment] = useState("");
   const [slots, setSlots] = useState(initialSlots);
   const [selectedStartsAt, setSelectedStartsAt] = useState(initialSlots[0]?.startsAt ?? "");
