@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ThemeToggle } from "@/components/clipper/theme-toggle";
@@ -5,6 +6,8 @@ import { countUpcomingAppointments, getAppointments } from "@/lib/clipper/data";
 import { formatMoney, formatSeoulDateTime } from "@/lib/clipper/time";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { title: "Appointments" };
 
 export default async function AppointmentsPage() {
   const appointments = await getAppointments();

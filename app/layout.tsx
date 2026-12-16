@@ -4,7 +4,8 @@ import { themeInitScript } from "@/components/clipper/theme-toggle";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Clipper — At-home grooming in Seoul",
+  // Pages set their own title; the template adds the brand ("Appointments · Clipper").
+  title: { default: "Clipper — At-home grooming in Seoul", template: "%s · Clipper" },
   description: "Book a thoughtful, at-home grooming visit for your favorite pet.",
 };
 

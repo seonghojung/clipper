@@ -1,6 +1,8 @@
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
 import { AppointmentCard } from "@/components/clipper/appointment-card";
 import { BookingConfirmation } from "@/components/clipper/booking-confirmation";
@@ -14,10 +16,19 @@ type AppointmentPageProps = {
 
 export const dynamic = "force-dynamic";
 
+// generateMetadata and the page both need the booking: read it once per request.
+const getAppointment = cache(getAppointmentByReference);
+
+export async function generateMetadata({ params }: Pick<AppointmentPageProps, "params">): Promise<Metadata> {
+  const { reference } = await params;
+  const appointment = await getAppointment(reference);
+  return { title: appointment ? `${appointment.pet.name}'s visit · ${appointment.reference}` : "Visit not found" };
+}
+
 export default async function AppointmentPage({ params }: AppointmentPageProps) {
   const { reference } = await params;
   const [appointment, { packages }] = await Promise.all([
-    getAppointmentByReference(reference),
+    getAppointment(reference),
     getBookingOptions(),
   ]);
 
