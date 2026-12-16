@@ -32,15 +32,18 @@ type SlotPickerProps = {
   selectedStartsAt: string;
   onSelect: (startsAt: string) => void;
   isLoading: boolean;
-  /** Shown when there are no slots and nothing is loading. */
+  /** Shown when there are no slots, nothing is loading and there is no error. */
   emptyMessage: string;
+  /** Why the slots couldn't be loaded; shown in place of the empty message, with a retry button. */
+  error?: string;
+  onRetry?: () => void;
 };
 
 /**
  * Open arrival times grouped by Seoul day. From `sm` up every day is shown as a grid; on phones a
  * scrollable day strip shows one day at a time, so the list doesn't run for screens.
  */
-export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, emptyMessage }: SlotPickerProps) {
+export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, emptyMessage, error, onRetry }: SlotPickerProps) {
   const slotGroups = useMemo(() => groupSlotsBySeoulDay(slots), [slots]);
   const [activeDay, setActiveDay] = useState<string | null>(null);
 
@@ -82,7 +85,13 @@ export function SlotPicker({ slots, selectedStartsAt, onSelect, isLoading, empty
             </div>
           </div>
         ))}
-        {!isLoading && slotGroups.length === 0 ? <p className="text-sm text-ink-muted">{emptyMessage}</p> : null}
+        {!isLoading && error ? (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger-ink sm:col-span-2">
+            <span>{error}</span>
+            {onRetry ? <button type="button" onClick={onRetry} className="font-bold underline underline-offset-2 hover:no-underline">Try again</button> : null}
+          </div>
+        ) : null}
+        {!isLoading && !error && slotGroups.length === 0 ? <p className="text-sm text-ink-muted sm:col-span-2">{emptyMessage}</p> : null}
       </div>
     </div>
   );

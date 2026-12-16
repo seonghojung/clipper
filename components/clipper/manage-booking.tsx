@@ -84,7 +84,7 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
       if (controller.signal.aborted) return;
       setSlots([]);
       setSelectedStartsAt("");
-      setSlotsError("We couldn’t check available times. Please try again.");
+      setSlotsError("We couldn’t check available times.");
     } finally {
       if (!controller.signal.aborted) setLoadingSlots(false);
     }
@@ -283,7 +283,9 @@ export function ManageBooking({ reference, neighborhood, packageId, startsAt, pr
                 selectedStartsAt={selectedStartsAt}
                 onSelect={(next) => { setSelectedStartsAt(next); setError(""); }}
                 isLoading={loadingSlots}
-                emptyMessage={slotsError || "No routes are open for this service in the next week."}
+                error={slotsError}
+                onRetry={() => void loadSlots(selectedPackageId)}
+                emptyMessage={`No routes are open for this service in the next week. Try another service, or call us at ${PHONE_DISPLAY}.`}
               />
             </fieldset>
 

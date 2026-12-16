@@ -21,7 +21,11 @@ export type BookingFlowData = {
   initialPackageId: string;
   initialNeighborhood: string;
   initialSlots: AvailableSlot[];
+  /** The server couldn't load `initialSlots`, so the empty list means "unknown", not "fully booked". */
+  initialSlotsError?: boolean;
 };
+
+const SLOTS_ERROR = "We couldn’t check available times.";
 
 const BREEDS = [
   "Golden Retriever",
@@ -50,6 +54,7 @@ export function BookingFlow({
   initialPackageId,
   initialNeighborhood,
   initialSlots,
+  initialSlotsError = false,
 }: BookingFlowData & { sectionId?: string }) {
   const router = useRouter();
   const [petName, setPetName] = useState("Luna");
@@ -60,7 +65,7 @@ export function BookingFlow({
   const [apartment, setApartment] = useState("");
   const [slots, setSlots] = useState(initialSlots);
   const [selectedStartsAt, setSelectedStartsAt] = useState(initialSlots[0]?.startsAt ?? "");
-  const [slotsError, setSlotsError] = useState("");
+  const [slotsError, setSlotsError] = useState(initialSlotsError ? SLOTS_ERROR : "");
   const [isLoadingSlots, startSlotsTransition] = useTransition();
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
@@ -100,7 +105,7 @@ export function BookingFlow({
         startTransition(() => {
           setSlots([]);
           setSelectedStartsAt("");
-          setSlotsError("We couldn’t check available times. Please try again.");
+          setSlotsError(SLOTS_ERROR);
         });
       }
     });
@@ -219,7 +224,9 @@ export function BookingFlow({
                   selectedStartsAt={selectedStartsAt}
                   onSelect={(startsAt) => { setSelectedStartsAt(startsAt); setFormError(""); }}
                   isLoading={isLoadingSlots}
-                  emptyMessage={slotsError || (selectedNeighborhood ? "No routes are open for this neighborhood in the next week." : "Choose a neighborhood to see open times.")}
+                  error={slotsError}
+                  onRetry={() => loadSlots(selectedNeighborhood, selectedPackageId)}
+                  emptyMessage={selectedNeighborhood ? "No routes are open for this neighborhood in the next week. Try a nearby neighborhood or a shorter service." : "Choose a neighborhood to see open times."}
                 />
               </fieldset>
             </div>
